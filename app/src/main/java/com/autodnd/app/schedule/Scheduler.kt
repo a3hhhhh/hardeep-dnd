@@ -69,8 +69,8 @@ object AlarmScheduler {
         val nowMs = System.currentTimeMillis()
         val cleanedTemp = state.temp?.takeIf { it.endEpochMs > nowMs }
         if (cleanedTemp != state.temp) {
-            repo.update { s -> s.copy(temp = cleanedTemp) }
-            state = repo.current()
+            // Single atomic transaction; use its result — no re-read needed.
+            state = repo.updateAndGet { s -> s.copy(temp = cleanedTemp) }
         }
         val desired = ScheduleEngine.desiredAt(state, LocalDateTime.now())
         DndController.applyMode(ctx, desired.mode)

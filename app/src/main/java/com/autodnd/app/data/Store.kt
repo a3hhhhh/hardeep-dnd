@@ -17,27 +17,36 @@ import java.io.File
  * Single Preferences DataStore instance for the whole process
  * (creating a second instance for the same file throws IllegalStateException,
  * so receivers/workers MUST go through this repository).
+ *
+ * The whole [AppState] is one JSON string. [updateAndGet] performs the
+ * read-modify-write inside a single DataStore edit transaction and returns
+ * the resulting state, so callers never need to re-read (which could race
+ * with another writer between reads).
  */
 class TimetableRepository(private val dataStore: DataStore<Preferences>) {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val key = stringPreferencesKey("app_state_json")
 
-    val state: Flow<AppState> = dataStore.data.map { prefs ->
-        prefs[key]?.let {
-            runCatching { json.decodeFromString<AppState>(it) }.getOrNull()
-        } ?: AppState()
-    }
+    val state: Flow<AppState> = dataStore.data.map { decode(it) }
 
     suspend fun current(): AppState = state.first()
 
     suspend fun update(transform: (AppState) -> AppState) {
-        dataStore.edit { prefs ->
-            prefs[key] = json.encodeToString(transform(currentLocked(prefs)))
-        }
+        updateAndGet(transform)
     }
 
-    private fun currentLocked(prefs: Preferences): AppState =
+    suspend fun updateAndGet(transform: (AppState) -> AppState): AppState {
+        var updated: AppState? = null
+        dataStore.edit { prefs ->
+            val newState = transform(decode(prefs))
+            prefs[key] = json.encodeToString(newState)
+            updated = newState
+        }
+        return updated ?: current()
+    }
+
+    private fun decode(prefs: Preferences): AppState =
         prefs[key]?.let {
             runCatching { json.decodeFromString<AppState>(it) }.getOrNull()
         } ?: AppState()
