@@ -1,4 +1,4 @@
-# Quiet Periods — timetable-based Do Not Disturb (Kotlin / Jetpack Compose)
+# Hardeep DND — timetable-based Do Not Disturb (Kotlin / Jetpack Compose)
 
 Simple personal app: follows a manually-entered weekly timetable and switches
 Android Do Not Disturb **on during class/activity, off afterwards —
@@ -92,6 +92,14 @@ Limits this app inherits from that basic API:
 - Verify on-device: Settings > Battery > Battery usage (Quiet Periods), or
   `adb shell dumpsys batterystats <package>`.
 
+## Documentation
+
+- `docs/ARCHITECTURE.md` — simple API layers and data flow
+- `docs/SETUP.md` — dev environment, git/SSH signing, build & release protocol
+- `docs/DISTRIBUTION.md` — F-Droid and Obtainium setup
+- `docs/EDGE_CASES.md` — edge-case catalogue
+- `docs/UPDATE_MANIFEST.md` — JSON update manifest publishing
+
 ## Compatibility, signing, edge cases
 
 - **Android 11+ standalone**: `minSdk 26`, zero Google Play services
@@ -130,7 +138,7 @@ add slots on the **Timetable** tab. Test without the app:
 ## Project layout
 
 ```
-app/src/main/java/com/a3hhhhh/quietperiods/
+app/src/main/java/com/a3hhhhh/hardeepdnd/
   MainActivity.kt            entry point, starts reconciler
   data/Models.kt             Profile, Slot, ScheduleEngine (pure logic)
   data/Grid.kt               08:00–16:00 Mon–Fri grid <-> slots, always-free rules
