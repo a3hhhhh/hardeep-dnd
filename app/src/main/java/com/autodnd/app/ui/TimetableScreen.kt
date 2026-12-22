@@ -72,6 +72,10 @@ fun TimetableScreen(
         }
     }
     val desired = desiredNow(state)
+    val ctx = LocalContext.current
+    val scanNow = remember(state.temp, state.slots, state.activeProfileId) {
+        com.autodnd.app.dnd.DndController.scan(ctx)
+    }
 
     // Draft grid (unsaved edits), reloaded when profile or saved slots change.
     val savedRed = remember(state.activeProfileId, state.slots) {
@@ -104,6 +108,17 @@ fun TimetableScreen(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp)) {
                 Text("Now: ${desired.source} — ${desired.mode?.label ?: "Normal"}")
+                Text("System DND right now: ${scanNow.currentLabel}")
+                if (desired.mode == null &&
+                    scanNow.currentFilter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+                ) {
+                    Text(
+                        "⚠ DND is still ON from Quick Settings / a Mode / another app. " +
+                            "Android does not let this app cancel that — turn it off from Quick Settings. " +
+                            "Details in Preferences → DND rules scan.",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 state.temp?.let { temp ->
                     val remainingMin = ((temp.endEpochMs - nowTick) / 60_000L).coerceAtLeast(0)
                     Text("Manual session ends in ${remainingMin} min (auto-restores to normal)")

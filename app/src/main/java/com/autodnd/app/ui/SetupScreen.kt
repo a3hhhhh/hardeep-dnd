@@ -212,6 +212,29 @@ fun SetupScreen(
             }
         }
 
+        val dndScan = remember(refreshTick, state) {
+            com.autodnd.app.dnd.DndController.scan(ctx)
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("DND rules scan (what else is controlling DND?)", style = MaterialTheme.typography.titleSmall)
+                Text("System DND now: ${dndScan.currentLabel}" + if (dndScan.accessGranted) "" else " (grant DND access above to scan rules)")
+                if (dndScan.rules.isEmpty()) {
+                    Text("No automatic Zen rules found.")
+                } else {
+                    dndScan.rules.forEach { rule ->
+                        Text(
+                            "• ${rule.ownerPackage} — ${rule.name} — " +
+                                (if (rule.isOurs) "this app" else "other app/user") +
+                                " — " + (if (rule.enabled) "enabled" else "disabled") +
+                                " — ${rule.filterLabel}"
+                        )
+                    }
+                }
+                Text("This app can only change its own rule. Rules from Quick Settings, Samsung Modes, OxygenOS schedules, Bedtime or other apps must be turned off there — this scan shows you which one is active.")
+            }
+        }
+
         val nextSwitchText = remember(refreshTick, state) {
             val next = ScheduleEngine.nextTransition(state, java.time.LocalDateTime.now())
             if (next == null) {
