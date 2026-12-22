@@ -7,6 +7,7 @@ import androidx.compose.material3.Surface
 import com.autodnd.app.schedule.AlarmScheduler
 import com.autodnd.app.schedule.ReconcileWorker
 import com.autodnd.app.ui.AppRoot
+import com.autodnd.app.ui.AutoDndTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -16,7 +17,7 @@ class MainActivity : ComponentActivity() {
         ReconcileWorker.enqueuePeriodic(applicationContext)
         AlarmScheduler.reconcileAsync(applicationContext)
         setContent {
-            com.autodnd.app.ui.AutoDndTheme {
+            AutoDndTheme {
                 Surface {
                     AppRoot()
                 }

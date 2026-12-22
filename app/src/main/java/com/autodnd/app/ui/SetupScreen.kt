@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,10 @@ import com.autodnd.app.update.Updater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 /**
  * Permission + OEM-survival checklist. The DND *code* is identical on every
@@ -53,7 +58,7 @@ fun SetupScreen(
     onClearAllData: () -> Unit
 ) {
     val ctx = LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val scope = rememberCoroutineScope()
     var refreshTick by remember { mutableIntStateOf(0) }
     // Recomputed whenever this screen recomposes after returning from Settings.
     val tick = refreshTick
@@ -210,9 +215,9 @@ fun SetupScreen(
                 ) { Text("Open GitHub releases page") }
                 checkResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 if (state.lastUpdateCheckedMs > 0) {
-                    val checkedFmt = java.time.format.DateTimeFormatter.ofPattern("dd MMM HH:mm")
-                    val checkedAt = java.time.Instant.ofEpochMilli(state.lastUpdateCheckedMs)
-                        .atZone(java.time.ZoneId.systemDefault()).format(checkedFmt)
+                    val checkedFmt = DateTimeFormatter.ofPattern("dd MMM HH:mm")
+                    val checkedAt = Instant.ofEpochMilli(state.lastUpdateCheckedMs)
+                        .atZone(ZoneId.systemDefault()).format(checkedFmt)
                     val latest = state.lastUpdateTag.ifBlank { "none found yet" }
                     val updateLine = if (
                         state.lastUpdateTag.isNotBlank() &&
@@ -249,11 +254,11 @@ fun SetupScreen(
         }
 
         val nextSwitchText = remember(refreshTick, state) {
-            val next = ScheduleEngine.nextTransition(state, java.time.LocalDateTime.now())
+            val next = ScheduleEngine.nextTransition(state, LocalDateTime.now())
             if (next == null) {
                 "Next automatic switch: none scheduled"
             } else {
-                val fmt = java.time.format.DateTimeFormatter.ofPattern("EEE dd MMM, HH:mm")
+                val fmt = DateTimeFormatter.ofPattern("EEE dd MMM, HH:mm")
                 val at = ScheduleEngine.desiredAt(state, next)
                 "Next automatic switch: ${next.format(fmt)} — ${at.source} (${at.mode?.label ?: "Normal"})"
             }
