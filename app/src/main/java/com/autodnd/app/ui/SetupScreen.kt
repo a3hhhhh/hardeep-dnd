@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.autodnd.app.data.AppState
+import com.autodnd.app.data.ScheduleEngine
 import com.autodnd.app.dnd.DndController
 import com.autodnd.app.schedule.AlarmScheduler
 import com.autodnd.app.update.Updater
@@ -185,6 +186,19 @@ fun SetupScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(if (checking) "Checking…" else "Check for updates (GitHub only)") }
                 OutlinedButton(
+                    enabled = !checking,
+                    onClick = {
+                        checking = true
+                        checkResult = "Testing connection to api.github.com…"
+                        scope.launch {
+                            val result = withContext(Dispatchers.IO) { Updater.ping() }
+                            checking = false
+                            checkResult = if (result.ok) "✓ ${result.message}" else "✗ ${result.message}"
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Test connection to GitHub") }
+                OutlinedButton(
                     enabled = normalizedRepo != null,
                     onClick = {
                         openIntent(
@@ -195,6 +209,27 @@ fun SetupScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Open GitHub releases page") }
                 checkResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+        }
+
+        val nextSwitchText = remember(refreshTick, state) {
+            val next = ScheduleEngine.nextTransition(state, java.time.LocalDateTime.now())
+            if (next == null) {
+                "Next automatic switch: none scheduled"
+            } else {
+                val fmt = java.time.format.DateTimeFormatter.ofPattern("EEE dd MMM, HH:mm")
+                val at = ScheduleEngine.desiredAt(state, next)
+                "Next automatic switch: ${next.format(fmt)} — ${at.source} (${at.mode?.label ?: "Normal"})"
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Battery & resource use", style = MaterialTheme.typography.titleSmall)
+                Text(nextSwitchText)
+                Text("• No polling loop and no foreground service: the system fires one alarm at the next switch, the app does a few ms of work, and exits.")
+                Text("• Between switches the app process is not running — near-zero CPU/memory cost. Alarms are held by Android, not by this app.")
+                Text("• Only background wake-up is a 15-minute state check (a few ms) as a safety net against OEM battery killers.")
+                Text("• To measure on your phone: Settings > Battery > Battery usage shows Auto DND's actual drain.")
             }
         }
 
