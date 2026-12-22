@@ -98,7 +98,7 @@ fun TimetableScreen(
 
         if (externalDndOn) {
             Text(
-                "⚠ External DND still on (Quick Settings / Mode / another app)",
+                "External DND still on (Quick Settings / Mode / another app)",
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.labelSmall
             )

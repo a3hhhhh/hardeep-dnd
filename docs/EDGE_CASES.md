@@ -28,12 +28,12 @@ Reality matrix (Android 15+, our targetSdk 35):
 
 | Situation | Can our app force it? | What we do instead |
 |---|---|---|
-| We want DND **ON**, user/other rule is OFF | ✅ Yes — most-restrictive-wins: our implicit rule silences regardless | Red periods just work |
-| We want DND **OFF**, user QS-tile DND is ON | ❌ No public API can cancel another owner's rule | Detect via scan, warn in banner + Preferences scan card |
-| Samsung Sleep/Modes rule active | ❌ Same (owned by Samsung system apps) | Scan lists it; banner explains |
-| OxygenOS/ColorOS schedule or Bedtime active | ❌ Same (owned by OPlus system) | Scan lists it |
-| Digital Wellbeing Bedtime / other automation app | ❌ Same (owned by that app) | Scan lists owner package |
-| Our own rule stuck on | ✅ Yes — `setInterruptionFilter(ALL)` removes it | Reconciler every alarm/boot/15 min |
+| We want DND **ON**, user/other rule is OFF | Yes — most-restrictive-wins: our implicit rule silences regardless | Red periods just work |
+| We want DND **OFF**, user QS-tile DND is ON | No - no public API can cancel another owner's rule | Detect via scan, warn in banner + Preferences scan card |
+| Samsung Sleep/Modes rule active | No - same (owned by Samsung system apps) | Scan lists it; banner explains |
+| OxygenOS/ColorOS schedule or Bedtime active | No - same (owned by OPlus system) | Scan lists it |
+| Digital Wellbeing Bedtime / other automation app | No - same (owned by that app) | Scan lists owner package |
+| Our own rule stuck on | Yes — `setInterruptionFilter(ALL)` removes it | Reconciler every alarm/boot/15 min |
 
 Techniques that exist, and why we don't use the forceful ones:
 - **TargetSdk ≤ 34** retains old *global* `setInterruptionFilter` semantics

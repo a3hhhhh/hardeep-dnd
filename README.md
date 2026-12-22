@@ -27,7 +27,6 @@ open-ended**:
   steps back one tap, **Back (discard)** restores the saved grid.
   Always-free periods are locked grey: P6 (1–2 PM) & P8 (3–4 PM) daily,
   P5 (12–1 PM) on Thursday/Friday. Red periods are Full DND.
-  (Virtual UX render: `preview/virtual-render-v2.1.html` / `.png` (mockup, updated for v3).)
 - **Preferences (no telemetry, optional GitHub updater)** — the app contains no
   analytics/ads/crash SDKs and the only network code is one optional GitHub
   Releases check. The repo (`owner/repo`) is typed by the user in Preferences,

@@ -196,7 +196,7 @@ private fun PermissionRow(label: String, granted: Boolean, onAction: () -> Unit)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, modifier = Modifier.weight(1f))
         if (granted) {
-            Text("✓", color = MaterialTheme.colorScheme.primary)
+            Text("Done", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         } else {
             TextButton(onClick = onAction) { Text("Allow") }
         }
