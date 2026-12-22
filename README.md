@@ -98,6 +98,19 @@ Limits this app inherits from that basic API:
 - Verify on-device: Settings > Battery > Battery usage (Auto DND), or
   `adb shell dumpsys batterystats <package>`.
 
+## Compatibility, signing, edge cases
+
+- **Android 11+ standalone**: `minSdk 26`, zero Google Play services
+  dependency (no GMS/Firebase) — works on LineageOS/custom ROMs without GMS.
+- **No background process needed**: alarms are held by the system; the app
+  process is created on demand at each switch and exits (see
+  `docs/EDGE_CASES.md` for the full background-execution model).
+- **Release signing**: `assembleRelease` signs with a personal keystore
+  (`keystore.properties`, gitignored — see `keystore.properties.sample`).
+  Debug→release signature switch requires one uninstall.
+- Full edge-case catalogue (external DND conflicts, force-stop, reboot,
+  DST, OEM killers, updater failures): **`docs/EDGE_CASES.md`**.
+
 ## Roadmap / next iterations
 
 - [ ] Import timetable instead of manual typing: share-in JSON/HTML/PDF from
