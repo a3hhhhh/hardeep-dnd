@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AutoDND v2.1 — virtual UX render</title>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: Roboto, Arial, sans-serif; }
+  body { background: #263238; padding: 28px; display: flex; gap: 36px; justify-content: center; color:#212121; }
+  .phone { width: 385px; background: #fafafa; border-radius: 34px; border: 10px solid #111; padding: 0 0 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+  .notch { width: 130px; height: 22px; background:#111; border-radius: 0 0 14px 14px; margin: 0 auto; }
+  .appbar { padding: 14px 18px 10px; font-size: 21px; font-weight: 500; border-bottom: 1px solid #e0e0e0; }
+  .body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .card { background:#fff; border:1px solid #e0e0e0; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card b { font-size: 14px; display:block; margin-bottom:6px; }
+  .small { font-size: 12px; color:#555; line-height:1.45; }
+  .chips { display:flex; gap:7px; flex-wrap:wrap; }
+  .chip { border:1px solid #bdbdbd; border-radius:18px; padding:5px 12px; font-size:12.5px; background:#fff; }
+  .chip.on { background:#37474f; color:#fff; border-color:#37474f; }
+  .btnrow { display:flex; gap:8px; }
+  .btn { flex:1; text-align:center; border-radius:20px; padding:9px 4px; font-size:13px; border:1px solid #78909c; color:#37474f; background:#fff; }
+  .btn.primary { background:#37474f; color:#fff; }
+  .btn.disabled { opacity:.45; }
+  table.grid { border-collapse: separate; border-spacing: 3px; width:100%; }
+  table.grid th { font-size:12px; font-weight:600; padding:2px 0 6px; }
+  table.grid td.plabel { width:76px; font-size:10.5px; line-height:1.3; color:#333; vertical-align:middle; }
+  table.grid td.plabel .brk { color:#9e9e9e; font-size:9.5px; }
+  td.cell { height:34px; border-radius:6px; text-align:center; vertical-align:middle; font-size:10px; font-weight:700; color:#fff; }
+  td.red { background:#d32f2f; } td.green { background:#2e7d32; }
+  td.free { background:#e0e0e0; color:#9e9e9e; }
+  .field { border:1px solid #bdbdbd; border-radius:8px; padding:9px 11px; font-size:13px; color:#616161; background:#fff; }
+  .switchrow { display:flex; justify-content:space-between; align-items:center; font-size:13.5px; }
+  .switch { width:46px; height:26px; border-radius:13px; background:#b0bec5; position:relative; }
+  .switch::after { content:""; position:absolute; width:20px; height:20px; border-radius:50%; background:#fff; top:3px; left:4px; }
+  .switch.on { background:#37474f; } .switch.on::after { left:22px; }
+  .checkrow { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; }
+  .done { color:#2e7d32; font-weight:700; }
+  .danger { color:#c62828; border-color:#ef9a9a; }
+  .nav { display:flex; border-top:1px solid #e0e0e0; margin-top:4px; }
+  .nav div { flex:1; text-align:center; padding:9px 0 4px; font-size:12px; color:#616161; }
+  .nav .sel { color:#111; font-weight:700; }
+  .caption { text-align:center; color:#b0bec5; font-size:13px; margin-top:12px; }
+  .wrap { display:flex; flex-direction:column; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="appbar">Auto DND</div>
+    <div class="body">
+      <div class="card">
+        <b>Now: Normal</b>
+        <div class="small">Quick session (always auto-restores): <b>Library · 2h · Full DND</b><br>Button: “Start for 120 min, then auto-restore normal”</div>
+      </div>
+      <div class="chips">
+        <span class="chip on">College</span><span class="chip">Library</span><span class="chip">+ Timetable</span>
+      </div>
+      <div class="small">Tap a period cell once = <b style="color:#c62828">red (DND)</b>, again = <b style="color:#2e7d32">green (free)</b>. Grey FREE = always free.</div>
+      <div class="btnrow">
+        <span class="btn">↩ Undo tap</span><span class="btn disabled">Back (discard)</span><span class="btn primary">Save</span>
+      </div>
+      <div class="card" style="padding:8px 10px">
+        <table class="grid">
+          <tr><th></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr>
+          <tr><td class="plabel"><b>P1</b> 08:00–08:50<div class="brk">break →09:00</div></td><td class="cell red"></td><td class="cell red"></td><td class="cell green"></td><td class="cell red"></td><td class="cell green"></td></tr>
+          <tr><td class="plabel"><b>P2</b> 09:00–09:50<div class="brk">break →10:00</div></td><td class="cell red"></td><td class="cell green"></td><td class="cell green"></td><td class="cell red"></td><td class="cell red"></td></tr>
+          <tr><td class="plabel"><b>P3</b> 10:00–10:50<div class="brk">break →11:00</div></td><td class="cell green"></td><td class="cell red"></td><td class="cell red"></td><td class="cell green"></td><td class="cell green"></td></tr>
+          <tr><td class="plabel"><b>P4</b> 11:00–11:50<div class="brk">break →12:00</div></td><td class="cell red"></td><td class="cell red"></td><td class="cell green"></td><td class="cell red"></td><td class="cell green"></td></tr>
+          <tr><td class="plabel"><b>P5</b> 12:00–12:50<div class="brk">break →13:00</div></td><td class="cell green"></td><td class="cell green"></td><td class="cell red"></td><td class="cell free">FREE</td><td class="cell free">FREE</td></tr>
+          <tr><td class="plabel"><b>P6</b> 13:00–13:50<div class="brk">break →14:00</div></td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td></tr>
+          <tr><td class="plabel"><b>P7</b> 14:00–14:50<div class="brk">break →15:00</div></td><td class="cell green"></td><td class="cell red"></td><td class="cell green"></td><td class="cell green"></td><td class="cell red"></td></tr>
+          <tr><td class="plabel"><b>P8</b> 15:00–15:50<div class="brk">break →16:00</div></td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td></tr>
+        </table>
+      </div>
+      <div class="small">Each class is 50 min of DND (if red); the 10-min breaks are always normal so you stay reachable between classes.</div>
+    </div>
+    <div class="nav"><div class="sel">▦<br>Timetable</div><div>⚙<br>Preferences</div></div>
+  </div>
+  <div class="caption">Screen 1 — Timetable (period grid)</div>
+</div>
+
+<div class="wrap">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="appbar">Auto DND</div>
+    <div class="body">
+      <div class="card">
+        <b>Permissions</b>
+        <div class="checkrow"><span>1. Do Not Disturb access</span><span class="done">✓ Done</span></div>
+        <div class="checkrow"><span>2. Exact alarms</span><span class="done">✓ Done</span></div>
+        <div class="checkrow"><span>3. Battery — don't optimize</span><span class="done">✓ Done</span></div>
+        <div class="checkrow"><span>4. Samsung / Realme survival steps</span><span class="done">▸</span></div>
+      </div>
+      <div class="card">
+        <b>Preferences — updates</b>
+        <div class="switchrow"><span>Allow GitHub update checks</span><span class="switch"></span></div>
+        <div style="height:8px"></div>
+        <div class="field">your-username/your-repo</div>
+        <div class="small" style="margin:6px 0">Stored only on this phone — not hardcoded. Empty = updater never runs.</div>
+        <div class="btn primary" style="margin-bottom:7px">Save preferences</div>
+        <div class="btn" style="margin-bottom:7px">Check for updates (GitHub only)</div>
+        <div class="btn">Open GitHub releases page</div>
+      </div>
+      <div class="card">
+        <b>Privacy</b>
+        <div class="small">• No telemetry / analytics / ads / crash reporting<br>• No accounts, no tracking, no terms<br>• Only network call: optional GitHub release check<br>• All data stays on this device</div>
+      </div>
+      <div class="card">
+        <b>Delete data</b>
+        <div class="small" style="margin-bottom:8px">Erases timetable, sessions and preferences on this phone.</div>
+        <div class="btn danger">Delete all app data…</div>
+      </div>
+      <div class="small">App version: 2.1.0</div>
+    </div>
+    <div class="nav"><div>▦<br>Timetable</div><div class="sel">⚙<br>Preferences</div></div>
+  </div>
+  <div class="caption">Screen 2 — Preferences</div>
+</div>
+
+</body>
+</html>

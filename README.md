@@ -19,17 +19,19 @@ open-ended**:
   even if the app is swiped away, the phone reboots mid-session (boot receiver
   reconciles), or you forget entirely. There's also an "End now" button.
 
-## Features (v1)
+## Features
 
 - **Multiple named timetables (“profiles”)** — e.g. `College`, `Library`,
   `Exam week`. Exactly one is active at a time; switch with one tap. Each
   profile is a full week of slots (Mon–Sun).
-- **Button-grid timetable (08:00–16:00, Mon–Fri)** — tap an hour cell, then tap
-  its twelve 5-minute buttons: red = DND on, green = free. Changes are a draft
-  until **Save**; **Undo tap** steps back one tap, **Back (discard)** restores
-  the saved grid. Always-free hours are locked grey and can never be DND:
-  1–2 PM and 3–4 PM every day, plus 12–1 PM on Thursday/Friday.
-  Mode per save: `Full DND` or `Priority only`.
+- **Period-grid timetable (08:00–16:00, Mon–Fri)** — eight college periods,
+  each **50 min class + 10 min break**: P1 08:00–08:50, P2 09:00–09:50, …
+  Tap a period cell once: red = DND during that class, again = green/free.
+  Breaks are never DND. Changes are a draft until **Save**; **Undo tap**
+  steps back one tap, **Back (discard)** restores the saved grid.
+  Always-free periods are locked grey: P6 (1–2 PM) & P8 (3–4 PM) daily,
+  P5 (12–1 PM) on Thursday/Friday. Mode per save: `Full DND` or `Priority only`.
+  (Virtual UX render: `preview/virtual-render-v2.1.html` / `.png`.)
 - **Preferences (no telemetry, optional GitHub updater)** — the app contains no
   analytics/ads/crash SDKs and the only network code is one optional GitHub
   Releases check. The repo (`owner/repo`) is typed by the user in Preferences,
