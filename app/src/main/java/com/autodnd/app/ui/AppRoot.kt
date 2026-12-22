@@ -21,15 +21,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.autodnd.app.data.AppState
+import com.autodnd.app.data.DndMode
 import com.autodnd.app.data.Profile
 import com.autodnd.app.data.ScheduleEngine
 import com.autodnd.app.data.TimetableGrid
-import com.autodnd.app.data.TempSession
 import com.autodnd.app.data.TimetableRepository
 import com.autodnd.app.schedule.AlarmScheduler
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
-import java.util.UUID
 
 private enum class Screen(val title: String) {
     TIMETABLE("Timetable"), SETUP("Preferences")
@@ -93,7 +92,7 @@ fun AppRoot() {
                     onSaveGrid = { redChunks ->
                         mutate { s ->
                             val newSlots = TimetableGrid.slotsFromPeriods(
-                                s.activeProfileId, redChunks, com.autodnd.app.data.DndMode.FULL
+                                s.activeProfileId, redChunks, DndMode.FULL
                             )
                             s.copy(slots = s.slots.filter { it.profileId != s.activeProfileId } + newSlots)
                         }

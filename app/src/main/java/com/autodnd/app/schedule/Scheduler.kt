@@ -60,18 +60,11 @@ object AlarmScheduler {
 
     /**
      * Full reconcile used by receivers/worker/app edits:
-     * drop expired temp sessions, apply desired DND state, then arm the next
+     * apply desired DND state, then arm the next
      * alarm. Idempotent — safe to call often.
      */
     suspend fun reconcile(ctx: Context) {
-        val repo = TimetableRepository.get(ctx)
-        var state = repo.current()
-        val nowMs = System.currentTimeMillis()
-        val cleanedTemp = state.temp?.takeIf { it.endEpochMs > nowMs }
-        if (cleanedTemp != state.temp) {
-            // Single atomic transaction; use its result — no re-read needed.
-            state = repo.updateAndGet { s -> s.copy(temp = cleanedTemp) }
-        }
+        val state = TimetableRepository.get(ctx).current()
         val desired = ScheduleEngine.desiredAt(state, LocalDateTime.now())
         DndController.applyMode(ctx, desired.mode)
         reschedule(ctx, state)

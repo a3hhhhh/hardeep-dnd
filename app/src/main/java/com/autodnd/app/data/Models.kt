@@ -1,7 +1,6 @@
 package com.autodnd.app.data
 
 import kotlinx.serialization.Serializable
-import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.UUID
@@ -36,19 +35,6 @@ data class Slot(
     val enabled: Boolean = true
 )
 
-/**
- * A manual, one-off session ("Library for 2 hours"). ALWAYS has an end time:
- * when it expires the scheduler restores normal sound automatically —
- * this is the fix for "forgot to turn off silent/vibrate and missed class/calls".
- */
-@Serializable
-data class TempSession(
-    val id: String = UUID.randomUUID().toString(),
-    val label: String,
-    val mode: DndMode,
-    val endEpochMs: Long
-)
-
 /** Whole persisted state, stored as one JSON string in Preferences DataStore. */
 @Serializable
 data class AppState(
@@ -61,7 +47,6 @@ data class AppState(
     ),
     val activeProfileId: String = profiles.first().id,
     val slots: List<Slot> = emptyList(),
-    val temp: TempSession? = null,
     /**
      * Preferences (stored on-device only, never hardcoded in the app):
      * GitHub "owner/repo" for the optional release check. Empty = updater off.
@@ -81,7 +66,7 @@ data class Effective(val mode: DndMode?, val source: String)
 
 /**
  * Pure schedule maths (no Android types) so it is unit-testable on the JVM.
- * Priority: manual temp session > timetable slot > normal.
+ * Priority: timetable slot > normal.
  */
 object ScheduleEngine {
 
@@ -90,10 +75,6 @@ object ScheduleEngine {
         state.slots.filter { it.enabled && it.profileId == state.activeProfileId }
 
     fun desiredAt(state: AppState, now: LocalDateTime): Effective {
-        val nowMs = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        state.temp?.let { temp ->
-            if (nowMs < temp.endEpochMs) return Effective(temp.mode, temp.label)
-        }
         val mins = now.hour * 60 + now.minute
         val day = now.dayOfWeek.value // 1=Mon..7=Sun
         val slot = activeSlots(state).firstOrNull {
@@ -117,10 +98,6 @@ object ScheduleEngine {
      */
     private fun transitionCandidates(state: AppState, now: LocalDateTime): List<LocalDateTime> {
         val candidates = sortedSetOf<LocalDateTime>()
-        state.temp?.let {
-            val end = LocalDateTime.ofInstant(Instant.ofEpochMilli(it.endEpochMs), ZoneId.systemDefault())
-            if (end.isAfter(now)) candidates += end
-        }
         val slotsByDay: Map<Int, List<Slot>> = activeSlots(state).groupBy { it.day }
         for (offset in 0..7) {
             val date = now.toLocalDate().plusDays(offset.toLong())
