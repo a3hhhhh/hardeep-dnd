@@ -45,6 +45,32 @@
 - Before a release: run tests + build, update `versionName`/`versionCode`,
   rebuild APK, tag, publish GitHub Release with the APK attached.
 
+## Clean-code rules (this repo)
+
+Simple over clever. The codebase is intentionally small; keep it that way:
+
+- **Pure core, thin edges.** Schedule maths (`data/`, `update/` decision
+  logic) has no Android types and is JVM-unit-testable. Android/UI code is a
+  thin wrapper that renders state and forwards events.
+- **One mutation funnel.** UI never writes storage directly:
+  `AppRoot.mutate(...)` → DataStore → `AlarmScheduler.reconcile(...)`.
+  Background entry points (receivers/worker) use the same repository.
+- **Single-snapshot reads.** Use `updateAndGet` / one `current()` snapshot
+  per operation — never re-read state mid-operation (race-prone).
+- **Named constants, no magic numbers** in new code (request codes,
+  notification ids, intervals get a name + a why-comment when non-obvious).
+- **Proper imports, no fully-qualified names inline** (`java.time.*` etc.
+  are imported, not spelled out at call sites).
+- **Every pure-logic change gets a unit test** in the same or the next
+  commit. If a function can't be tested without Android, extract the pure
+  part first (see `Updater.Fetcher` injection).
+- **Failures are visible or logged locally.** Background `runCatching`
+  around reconcile is fine; user-affecting failures (updates, DND access)
+  must surface in the UI, never silently swallow.
+- **Dependencies must answer one question: does it phone home?**
+  No analytics/telemetry/ads/crash SDKs, no Play-services-only libraries.
+  This is a hard rule for this app, not a preference.
+
 ## Local git identity
 
 This repo was initialised locally with a placeholder identity
