@@ -209,6 +209,19 @@ fun SetupScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Open GitHub releases page") }
                 checkResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                if (state.lastUpdateCheckedMs > 0) {
+                    val checkedFmt = java.time.format.DateTimeFormatter.ofPattern("dd MMM HH:mm")
+                    val checkedAt = java.time.Instant.ofEpochMilli(state.lastUpdateCheckedMs)
+                        .atZone(java.time.ZoneId.systemDefault()).format(checkedFmt)
+                    val latest = state.lastUpdateTag.ifBlank { "none found yet" }
+                    val updateLine = if (
+                        state.lastUpdateTag.isNotBlank() &&
+                        state.lastUpdateTag.removePrefix("v") != appVersion
+                    ) "Update available: ${state.lastUpdateTag} — use “Open GitHub releases page”."
+                    else "No newer release recorded."
+                    Text("Last background check: $checkedAt · Latest on GitHub: $latest", style = MaterialTheme.typography.bodySmall)
+                    Text(updateLine, style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
 

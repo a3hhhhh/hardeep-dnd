@@ -65,7 +65,10 @@ data class AppState(
      * GitHub "owner/repo" for the optional release check. Empty = updater off.
      */
     val updateRepo: String = "",
-    val updateCheckEnabled: Boolean = false
+    val updateCheckEnabled: Boolean = false,
+    /** Transient updater status, written by the background reconciler. */
+    val lastUpdateTag: String = "",
+    val lastUpdateCheckedMs: Long = 0L
 ) {
     fun activeProfile(): Profile = profiles.firstOrNull { it.id == activeProfileId } ?: profiles.first()
 }

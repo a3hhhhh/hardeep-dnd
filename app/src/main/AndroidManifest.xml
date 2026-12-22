@@ -13,6 +13,9 @@
     <!-- ONLY used by update/Updater.kt for the optional GitHub release check.
          No other code in this app (or its libraries' app code) makes network calls. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Optional: only for the "update available" alert. The app posts no
+         other notifications; DND scheduling never depends on this permission. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:label="Auto DND"
         android:theme="@android:style/Theme.Material.NoActionBar"
