@@ -1,0 +1,55 @@
+package com.autodnd.app.dnd
+
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import com.autodnd.app.data.DndMode
+
+/**
+ * Thin wrapper around NotificationManager's Zen (Do Not Disturb) API.
+ *
+ * NOTE (Android 15+, targetSdk 35+): setInterruptionFilter no longer changes the
+ * *global* DND state; it toggles an implicit AutomaticZenRule owned by this app.
+ * Turning "off" (FILTER_ALL) removes only our rule — it will not undo DND the
+ * user set from Quick Settings or another app. That is by design (AOSP).
+ */
+object DndController {
+
+    private fun manager(ctx: Context): NotificationManager? =
+        ctx.getSystemService(NotificationManager::class.java)
+
+    fun hasAccess(ctx: Context): Boolean =
+        manager(ctx)?.isNotificationPolicyAccessGranted == true
+
+    /** Sends the user to the system page where they grant DND access to this app. */
+    fun requestAccess(ctx: Context): Boolean = runCatching {
+        ctx.startActivity(
+            Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        true
+    }.getOrDefault(false)
+
+    /**
+     * Apply a mode. null = back to normal (our rule off).
+     * Returns false (without throwing) when permission is missing.
+     */
+    fun applyMode(ctx: Context, mode: DndMode?): Boolean {
+        val nm = manager(ctx) ?: return false
+        if (!nm.isNotificationPolicyAccessGranted) return false
+        return runCatching {
+            nm.setInterruptionFilter(
+                when (mode) {
+                    DndMode.FULL -> NotificationManager.INTERRUPTION_FILTER_NONE
+                    DndMode.PRIORITY -> NotificationManager.INTERRUPTION_FILTER_PRIORITY
+                    null -> NotificationManager.INTERRUPTION_FILTER_ALL
+                }
+            )
+            true
+        }.getOrDefault(false)
+    }
+
+    fun currentFilter(ctx: Context): Int =
+        manager(ctx)?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+}
