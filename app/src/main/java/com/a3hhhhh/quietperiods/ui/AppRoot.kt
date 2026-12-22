@@ -1,4 +1,4 @@
-package com.autodnd.app.ui
+package com.a3hhhhh.quietperiods.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -20,13 +20,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.autodnd.app.data.AppState
-import com.autodnd.app.data.DndMode
-import com.autodnd.app.data.Profile
-import com.autodnd.app.data.ScheduleEngine
-import com.autodnd.app.data.TimetableGrid
-import com.autodnd.app.data.TimetableRepository
-import com.autodnd.app.schedule.AlarmScheduler
+import com.a3hhhhh.quietperiods.data.AppState
+import com.a3hhhhh.quietperiods.data.DndMode
+import com.a3hhhhh.quietperiods.data.Profile
+import com.a3hhhhh.quietperiods.data.ScheduleEngine
+import com.a3hhhhh.quietperiods.data.TimetableGrid
+import com.a3hhhhh.quietperiods.data.TimetableRepository
+import com.a3hhhhh.quietperiods.schedule.AlarmScheduler
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
@@ -60,7 +60,7 @@ fun AppRoot() {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Auto DND") }) },
+        topBar = { TopAppBar(title = { Text("Quiet Periods") }) },
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(

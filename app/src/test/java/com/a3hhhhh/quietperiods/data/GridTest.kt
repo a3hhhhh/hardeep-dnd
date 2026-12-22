@@ -1,4 +1,4 @@
-package com.autodnd.app.data
+package com.a3hhhhh.quietperiods.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

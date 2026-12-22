@@ -18,5 +18,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "AutoDnd"
+rootProject.name = "QuietPeriods"
 include(":app")

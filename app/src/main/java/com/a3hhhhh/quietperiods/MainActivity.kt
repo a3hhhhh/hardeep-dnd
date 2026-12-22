@@ -1,13 +1,13 @@
-package com.autodnd.app
+package com.a3hhhhh.quietperiods
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.Surface
-import com.autodnd.app.schedule.AlarmScheduler
-import com.autodnd.app.schedule.ReconcileWorker
-import com.autodnd.app.ui.AppRoot
-import com.autodnd.app.ui.AutoDndTheme
+import com.a3hhhhh.quietperiods.schedule.AlarmScheduler
+import com.a3hhhhh.quietperiods.schedule.ReconcileWorker
+import com.a3hhhhh.quietperiods.ui.AppRoot
+import com.a3hhhhh.quietperiods.ui.QuietPeriodsTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         ReconcileWorker.enqueuePeriodic(applicationContext)
         AlarmScheduler.reconcileAsync(applicationContext)
         setContent {
-            AutoDndTheme {
+            QuietPeriodsTheme {
                 Surface {
                     AppRoot()
                 }

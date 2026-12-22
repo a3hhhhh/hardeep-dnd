@@ -1,4 +1,4 @@
-package com.autodnd.app.ui
+package com.a3hhhhh.quietperiods.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,8 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.autodnd.app.data.CollegePeriod
-import com.autodnd.app.data.TimetableGrid
+import com.a3hhhhh.quietperiods.data.CollegePeriod
+import com.a3hhhhh.quietperiods.data.TimetableGrid
 
 private val PeriodRed = Color(0xFFD32F2F) // single accent: DND on only
 private val PeriodFreeGray = Color(0xFFE0E0E0)

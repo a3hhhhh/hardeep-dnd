@@ -15,11 +15,11 @@ plugins {
 }
 
 android {
-    namespace = "com.autodnd.app"
+    namespace = "com.a3hhhhh.quietperiods"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.autodnd.app"
+        applicationId = "com.a3hhhhh.quietperiods"
         minSdk = 26
         targetSdk = 35
         versionCode = 6
@@ -29,7 +29,7 @@ android {
     signingConfigs {
         create("release") {
             if (keystorePropertiesFile.exists()) {
-                storeFile = file(keystoreProperties.getProperty("storeFile") ?: "autodnd-release.keystore")
+                storeFile = file(keystoreProperties.getProperty("storeFile") ?: "quietperiods-release.keystore")
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")

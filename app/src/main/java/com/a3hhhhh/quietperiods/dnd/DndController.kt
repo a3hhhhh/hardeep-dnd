@@ -1,10 +1,10 @@
-package com.autodnd.app.dnd
+package com.a3hhhhh.quietperiods.dnd
 
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import com.autodnd.app.data.DndMode
+import com.a3hhhhh.quietperiods.data.DndMode
 
 /**
  * Thin wrapper around NotificationManager's Zen (Do Not Disturb) API.
