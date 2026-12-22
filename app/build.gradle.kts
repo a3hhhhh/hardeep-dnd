@@ -15,11 +15,11 @@ plugins {
 }
 
 android {
-    namespace = "com.a3hhhhh.quietperiods"
+    namespace = "com.a3hhhhh.hardeepdnd"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.a3hhhhh.quietperiods"
+        applicationId = "com.a3hhhhh.hardeepdnd"
         minSdk = 26
         targetSdk = 35
         versionCode = 7
@@ -29,7 +29,7 @@ android {
     signingConfigs {
         create("release") {
             if (keystorePropertiesFile.exists()) {
-                storeFile = file(keystoreProperties.getProperty("storeFile") ?: "quietperiods-release.keystore")
+                storeFile = file(keystoreProperties.getProperty("storeFile") ?: "hardeepdnd-release.keystore")
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")

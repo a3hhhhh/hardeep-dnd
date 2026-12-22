@@ -1,4 +1,4 @@
-package com.a3hhhhh.quietperiods.ui
+package com.a3hhhhh.hardeepdnd.ui
 
 import android.app.NotificationManager
 import androidx.compose.foundation.horizontalScroll
@@ -29,10 +29,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.a3hhhhh.quietperiods.data.AppState
-import com.a3hhhhh.quietperiods.data.ScheduleEngine
-import com.a3hhhhh.quietperiods.data.TimetableGrid
-import com.a3hhhhh.quietperiods.dnd.DndController
+import com.a3hhhhh.hardeepdnd.data.AppState
+import com.a3hhhhh.hardeepdnd.data.ScheduleEngine
+import com.a3hhhhh.hardeepdnd.data.TimetableGrid
+import com.a3hhhhh.hardeepdnd.dnd.DndController
 
 private val dayNames = listOf("Mon", "Tue", "Wed", "Thu", "Fri")
 

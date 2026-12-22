@@ -1,4 +1,4 @@
-package com.a3hhhhh.quietperiods.ui
+package com.a3hhhhh.hardeepdnd.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -20,13 +20,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.a3hhhhh.quietperiods.data.AppState
-import com.a3hhhhh.quietperiods.data.DndMode
-import com.a3hhhhh.quietperiods.data.Profile
-import com.a3hhhhh.quietperiods.data.ScheduleEngine
-import com.a3hhhhh.quietperiods.data.TimetableGrid
-import com.a3hhhhh.quietperiods.data.TimetableRepository
-import com.a3hhhhh.quietperiods.schedule.AlarmScheduler
+import com.a3hhhhh.hardeepdnd.data.AppState
+import com.a3hhhhh.hardeepdnd.data.DndMode
+import com.a3hhhhh.hardeepdnd.data.Profile
+import com.a3hhhhh.hardeepdnd.data.ScheduleEngine
+import com.a3hhhhh.hardeepdnd.data.TimetableGrid
+import com.a3hhhhh.hardeepdnd.data.TimetableRepository
+import com.a3hhhhh.hardeepdnd.schedule.AlarmScheduler
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
@@ -60,7 +60,7 @@ fun AppRoot() {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Quiet Periods") }) },
+        topBar = { TopAppBar(title = { Text("Hardeep DND") }) },
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(

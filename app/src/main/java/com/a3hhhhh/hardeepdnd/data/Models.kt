@@ -1,4 +1,4 @@
-package com.a3hhhhh.quietperiods.data
+package com.a3hhhhh.hardeepdnd.data
 
 import kotlinx.serialization.Serializable
 import java.time.LocalDateTime

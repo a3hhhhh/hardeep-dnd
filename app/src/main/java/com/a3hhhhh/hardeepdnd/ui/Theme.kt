@@ -1,4 +1,4 @@
-package com.a3hhhhh.quietperiods.ui
+package com.a3hhhhh.hardeepdnd.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -36,7 +36,7 @@ private val GrayscaleScheme = lightColorScheme(
 )
 
 @Composable
-fun QuietPeriodsTheme(content: @Composable () -> Unit) {
+fun HardeepDndTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = GrayscaleScheme,
         typography = Typography(),

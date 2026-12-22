@@ -17,7 +17,7 @@
          other notifications; DND scheduling never depends on this permission. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
-        android:label="Quiet Periods"
+        android:label="Hardeep DND"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:allowBackup="true"
         tools:targetApi="31">

@@ -1,4 +1,4 @@
-package com.a3hhhhh.quietperiods.update
+package com.a3hhhhh.hardeepdnd.update
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

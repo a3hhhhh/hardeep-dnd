@@ -1,4 +1,4 @@
-package com.a3hhhhh.quietperiods.schedule
+package com.a3hhhhh.hardeepdnd.schedule
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -6,10 +6,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.a3hhhhh.quietperiods.data.AppState
-import com.a3hhhhh.quietperiods.data.ScheduleEngine
-import com.a3hhhhh.quietperiods.data.TimetableRepository
-import com.a3hhhhh.quietperiods.dnd.DndController
+import com.a3hhhhh.hardeepdnd.data.AppState
+import com.a3hhhhh.hardeepdnd.data.ScheduleEngine
+import com.a3hhhhh.hardeepdnd.data.TimetableRepository
+import com.a3hhhhh.hardeepdnd.dnd.DndController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -25,7 +25,7 @@ import java.time.ZoneId
 object AlarmScheduler {
 
     private const val REQUEST_CODE = 1001
-    private const val ACTION_FIRE = "com.a3hhhhh.quietperiods.ACTION_SCHEDULE_FIRE"
+    private const val ACTION_FIRE = "com.a3hhhhh.hardeepdnd.ACTION_SCHEDULE_FIRE"
 
     private fun pendingIntent(ctx: Context): PendingIntent =
         PendingIntent.getBroadcast(

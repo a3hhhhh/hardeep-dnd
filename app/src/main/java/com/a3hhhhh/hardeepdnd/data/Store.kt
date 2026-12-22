@@ -1,4 +1,4 @@
-package com.a3hhhhh.quietperiods.data
+package com.a3hhhhh.hardeepdnd.data
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -59,7 +59,7 @@ class TimetableRepository(private val dataStore: DataStore<Preferences>) {
             instance ?: synchronized(this) {
                 instance ?: TimetableRepository(
                     PreferenceDataStoreFactory.create(
-                        produceFile = { File(context.applicationContext.filesDir, "quietperiods.preferences_pb") }
+                        produceFile = { File(context.applicationContext.filesDir, "hardeepdnd.preferences_pb") }
                     )
                 ).also { instance = it }
             }

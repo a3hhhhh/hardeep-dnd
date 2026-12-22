@@ -1,4 +1,4 @@
-package com.a3hhhhh.quietperiods.schedule
+package com.a3hhhhh.hardeepdnd.schedule
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -15,9 +15,9 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.a3hhhhh.quietperiods.MainActivity
-import com.a3hhhhh.quietperiods.data.TimetableRepository
-import com.a3hhhhh.quietperiods.update.Updater
+import com.a3hhhhh.hardeepdnd.MainActivity
+import com.a3hhhhh.hardeepdnd.data.TimetableRepository
+import com.a3hhhhh.hardeepdnd.update.Updater
 import java.util.concurrent.TimeUnit
 
 /**
@@ -79,7 +79,7 @@ class ReconcileWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         )
         val notification = NotificationCompat.Builder(ctx, "updates")
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
-            .setContentTitle("QuietPeriods update available: $tag")
+            .setContentTitle("HardeepDnd update available: $tag")
             .setContentText("Open the app, then Preferences, to download the new release from GitHub.")
             .setContentIntent(openApp)
             .setAutoCancel(true)
@@ -88,7 +88,7 @@ class ReconcileWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
     }
 
     companion object {
-        private const val UNIQUE_NAME = "quietperiods-reconcile"
+        private const val UNIQUE_NAME = "hardeepdnd-reconcile"
 
         fun enqueuePeriodic(ctx: Context) {
             val request = PeriodicWorkRequestBuilder<ReconcileWorker>(15, TimeUnit.MINUTES).build()

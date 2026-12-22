@@ -1,4 +1,4 @@
-package com.a3hhhhh.quietperiods.ui
+package com.a3hhhhh.hardeepdnd.ui
 
 import android.content.Intent
 import android.net.Uri
@@ -32,11 +32,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.a3hhhhh.quietperiods.data.AppState
-import com.a3hhhhh.quietperiods.data.ScheduleEngine
-import com.a3hhhhh.quietperiods.dnd.DndController
-import com.a3hhhhh.quietperiods.schedule.AlarmScheduler
-import com.a3hhhhh.quietperiods.update.Updater
+import com.a3hhhhh.hardeepdnd.data.AppState
+import com.a3hhhhh.hardeepdnd.data.ScheduleEngine
+import com.a3hhhhh.hardeepdnd.dnd.DndController
+import com.a3hhhhh.hardeepdnd.schedule.AlarmScheduler
+import com.a3hhhhh.hardeepdnd.update.Updater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,7 +67,7 @@ fun SetupScreen(
             ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.isSuccess
         if (!ok) {
-            Toast.makeText(ctx, "Open Settings > Apps > Quiet Periods manually", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, "Open Settings > Apps > Hardeep DND manually", Toast.LENGTH_LONG).show()
         }
         refreshTick++
     }

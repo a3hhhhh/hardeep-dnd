@@ -1,13 +1,13 @@
-package com.a3hhhhh.quietperiods
+package com.a3hhhhh.hardeepdnd
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.Surface
-import com.a3hhhhh.quietperiods.schedule.AlarmScheduler
-import com.a3hhhhh.quietperiods.schedule.ReconcileWorker
-import com.a3hhhhh.quietperiods.ui.AppRoot
-import com.a3hhhhh.quietperiods.ui.QuietPeriodsTheme
+import com.a3hhhhh.hardeepdnd.schedule.AlarmScheduler
+import com.a3hhhhh.hardeepdnd.schedule.ReconcileWorker
+import com.a3hhhhh.hardeepdnd.ui.AppRoot
+import com.a3hhhhh.hardeepdnd.ui.HardeepDndTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         ReconcileWorker.enqueuePeriodic(applicationContext)
         AlarmScheduler.reconcileAsync(applicationContext)
         setContent {
-            QuietPeriodsTheme {
+            HardeepDndTheme {
                 Surface {
                     AppRoot()
                 }

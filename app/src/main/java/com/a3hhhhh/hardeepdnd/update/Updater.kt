@@ -1,4 +1,4 @@
-package com.a3hhhhh.quietperiods.update
+package com.a3hhhhh.hardeepdnd.update
 
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -41,7 +41,7 @@ object Updater {
             connectTimeout = 10_000
             readTimeout = 10_000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "QuietPeriods")
+            setRequestProperty("User-Agent", "HardeepDnd")
         }
         try {
             val code = conn.responseCode
