@@ -40,9 +40,7 @@ import com.a3hhhhh.hardeepdnd.update.Updater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
 import java.time.LocalDateTime
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
@@ -120,11 +118,6 @@ fun SetupScreen(
         var checkResult by remember { mutableStateOf<String?>(null) }
         var checking by remember { mutableStateOf(false) }
         var showDeleteConfirm by remember { mutableStateOf(false) }
-        val appVersion = remember {
-            runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "?" }
-                .getOrDefault("?")
-        }
-
         Text("Updates", style = MaterialTheme.typography.titleSmall)
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -172,13 +165,6 @@ fun SetupScreen(
             ) { Text("Download update (${state.lastUpdateTag})") }
         }
         checkResult?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        if (state.lastUpdateCheckedMs > 0) {
-            val checkedAt = Instant.ofEpochMilli(state.lastUpdateCheckedMs)
-                .atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("dd MMM HH:mm"))
-            Text("Last background check: $checkedAt", style = MaterialTheme.typography.bodySmall)
-        }
-        Text("Version $appVersion · Offline except GitHub checks · No telemetry", style = MaterialTheme.typography.bodySmall)
-
         HorizontalDivider()
 
         TextButton(onClick = { showDeleteConfirm = true }) {
