@@ -7,20 +7,25 @@ import java.net.URL
 import java.net.UnknownHostException
 
 /**
- * THE ONLY network code in this app.
+ * THE ONLY network code in this app. No analytics, no ads, no crash
+ * reporting, no telemetry — ever.
  *
- * Two operations, both to GitHub only, both only when the user taps a button:
- *  - [checkLatest]: latest release of the user's configured repo.
- *  - [ping]: connectivity test against api.github.com (HTTP code + latency).
+ * Update flow (pull, not push — GitHub cannot initiate connections to a
+ * phone; see docs/UPDATE_MANIFEST.md):
+ *  1. The app fetches ONE small JSON manifest (`latest.json` on the user's
+ *     repo default branch) describing the newest release. That JSON is the
+ *     only payload fetched automatically.
+ *  2. The APK file itself is never auto-downloaded; on user tap it opens
+ *     in the browser from the manifest's `apkUrl`.
+ *  3. If no manifest exists, falls back to the GitHub Releases API.
+ *  4. [ping] is a manual diagnostics button (api.github.com reachability).
  *
- * No analytics, no ads, no crash reporting, no telemetry — ever.
  * The repository is NOT hardcoded: the user types their own "owner/repo"
- * in Preferences; it is stored on-device only, and when the field is empty
- * (default) / update checks are disabled, this code path never runs and
- * the app makes zero network calls.
+ * in Preferences; stored on-device only. Empty repo / disabled checks =
+ * this code never runs and the app makes zero network calls.
  *
- * The HTTP fetch is injected ([Fetcher]) so all of the above decision logic
- * is unit-testable on the JVM without touching the real network.
+ * The HTTP fetch is injected ([Fetcher]) so all decision logic is
+ * unit-testable on the JVM without touching the real network.
  */
 object Updater {
 
@@ -48,11 +53,18 @@ object Updater {
         }
     }
 
-    data class ReleaseInfo(val tag: String, val name: String, val pageUrl: String)
+    /** Everything the UI needs to say "update available" without more requests. */
+    data class UpdateInfo(
+        val versionName: String,
+        val versionCode: Int,
+        val downloadUrl: String,
+        val pageUrl: String,
+        val notes: String
+    )
 
-    sealed interface CheckResult {
-        data class Found(val release: ReleaseInfo) : CheckResult
-        data class Failed(val message: String) : CheckResult
+    sealed interface UpdateCheck {
+        data class Found(val info: UpdateInfo) : UpdateCheck
+        data class Failed(val message: String) : UpdateCheck
     }
 
     data class PingResult(
@@ -76,7 +88,15 @@ object Updater {
         return if (valid.matches(owner) && valid.matches(repo)) "$owner/$repo" else null
     }
 
-    fun releasesPageUrl(repo: String): String = "https://github.com/$repo/releases"
+    fun releasesPageUrl(normalizedRepo: String): String = "https://github.com/$normalizedRepo/releases"
+
+    /** Where the tiny JSON manifest lives for a given user repo. */
+    fun manifestUrl(normalizedRepo: String): String =
+        "https://raw.githubusercontent.com/$normalizedRepo/HEAD/latest.json"
+
+    /** True when [latestTag] (v-prefixed or not) differs from the running version. */
+    fun isNewerTag(latestTag: String, currentVersion: String): Boolean =
+        currentVersion.isNotBlank() && latestTag.removePrefix("v") != currentVersion
 
     /**
      * Connectivity test: one GET to https://api.github.com/ .
@@ -103,24 +123,51 @@ object Updater {
     }
 
     /**
-     * Latest release of [repo] from the GitHub Releases API.
-     * Blocking I/O — call from a background dispatcher only.
+     * Latest update info for [repo]: JSON manifest first (one small GET),
+     * GitHub Releases API as fallback. Blocking I/O — background only.
      */
-    fun checkLatest(repo: String, fetcher: Fetcher = httpFetcher): CheckResult {
+    fun checkForUpdate(repo: String, fetcher: Fetcher = httpFetcher): UpdateCheck {
         val normalized = normalizeRepo(repo)
-            ?: return CheckResult.Failed("Enter your GitHub repo like: your-username/your-repo")
+            ?: return UpdateCheck.Failed("Enter your GitHub repo like: your-username/your-repo")
+
+        parseManifest(repo = normalized, fetcher = fetcher)?.let { return UpdateCheck.Found(it) }
+
         return try {
             val (code, body) = fetcher.fetch("https://api.github.com/repos/$normalized/releases/latest")
             if (code !in 200..299) {
-                return CheckResult.Failed("GitHub returned HTTP $code (no release yet, or wrong repo name?)")
+                return UpdateCheck.Failed("GitHub returned HTTP $code (no release yet, or wrong repo name?)")
             }
             val tag = extractJsonString(body, "tag_name").ifBlank { "?" }
-            val name = extractJsonString(body, "name").ifBlank { tag }
             val pageUrl = extractJsonString(body, "html_url").ifBlank { releasesPageUrl(normalized) }
-            CheckResult.Found(ReleaseInfo(tag, name, pageUrl))
+            val assetUrl = extractJsonString(body, "browser_download_url")
+            UpdateCheck.Found(
+                UpdateInfo(
+                    versionName = tag.removePrefix("v"),
+                    versionCode = 0,
+                    downloadUrl = if (assetUrl.endsWith(".apk")) assetUrl else pageUrl,
+                    pageUrl = pageUrl,
+                    notes = extractJsonString(body, "name").ifBlank { tag }
+                )
+            )
         } catch (e: Exception) {
-            CheckResult.Failed("Could not reach GitHub: ${e.message ?: "network error"}")
+            UpdateCheck.Failed("Could not reach GitHub: ${e.message ?: "network error"}")
         }
+    }
+
+    /** Fetch + parse latest.json. Returns null on any miss (caller falls back). */
+    private fun parseManifest(repo: String, fetcher: Fetcher): UpdateInfo? {
+        val (code, body) = runCatching { fetcher.fetch(manifestUrl(repo)) }.getOrNull() ?: return null
+        if (code !in 200..299) return null
+        val versionName = extractJsonString(body, "versionName")
+        if (versionName.isBlank()) return null
+        val pageUrl = extractJsonString(body, "pageUrl").ifBlank { releasesPageUrl(repo) }
+        return UpdateInfo(
+            versionName = versionName,
+            versionCode = extractJsonInt(body, "versionCode"),
+            downloadUrl = extractJsonString(body, "apkUrl").ifBlank { pageUrl },
+            pageUrl = pageUrl,
+            notes = extractJsonString(body, "notes")
+        )
     }
 
     /** Minimal extractor for one flat string field of a JSON object (no JSON lib needed). */
@@ -132,4 +179,7 @@ object Updater {
             .replace("\\\"", "\"")
             .replace("\\\\", "\\")
     }
+
+    internal fun extractJsonInt(body: String, field: String): Int =
+        Regex("\"${Regex.escape(field)}\"\\s*:\\s*(-?\\d+)").find(body)?.groupValues?.get(1)?.toIntOrNull() ?: 0
 }

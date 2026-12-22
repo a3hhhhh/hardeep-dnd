@@ -179,12 +179,14 @@ fun SetupScreen(
                         checkResult = "Checking GitHub…"
                         val repo = normalizedRepo!!
                         scope.launch {
-                            val result = withContext(Dispatchers.IO) { Updater.checkLatest(repo) }
+                            val result = withContext(Dispatchers.IO) { Updater.checkForUpdate(repo) }
                             checking = false
                             checkResult = when (result) {
-                                is Updater.CheckResult.Found ->
-                                    "Latest: ${result.release.tag} — ${result.release.name}\n${result.release.pageUrl}"
-                                is Updater.CheckResult.Failed -> result.message
+                                is Updater.UpdateCheck.Found ->
+                                    "Latest: ${result.info.versionName}" +
+                                        (if (result.info.notes.isNotBlank()) " — ${result.info.notes}" else "") +
+                                        "\nDownload: ${result.info.downloadUrl}"
+                                is Updater.UpdateCheck.Failed -> result.message
                             }
                         }
                     },
@@ -203,6 +205,16 @@ fun SetupScreen(
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Test connection to GitHub") }
+                OutlinedButton(
+                    enabled = state.lastUpdateUrl.isNotBlank(),
+                    onClick = {
+                        openIntent(
+                            Intent(Intent.ACTION_VIEW, Uri.parse(state.lastUpdateUrl)),
+                            "update download"
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Download update APK") }
                 OutlinedButton(
                     enabled = normalizedRepo != null,
                     onClick = {

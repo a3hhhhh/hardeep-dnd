@@ -44,25 +44,23 @@ class ReconcileWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(
         val state = repo.current()
         if (!state.updateCheckEnabled) return
         val normalized = Updater.normalizeRepo(state.updateRepo) ?: return
-        val result = Updater.checkLatest(normalized)
-        val found = (result as? Updater.CheckResult.Found)?.release
+        val result = Updater.checkForUpdate(normalized)
+        val found = (result as? Updater.UpdateCheck.Found)?.info
         repo.update {
             it.copy(
                 lastUpdateCheckedMs = System.currentTimeMillis(),
-                lastUpdateTag = found?.tag ?: it.lastUpdateTag
+                lastUpdateTag = found?.versionName ?: it.lastUpdateTag,
+                lastUpdateUrl = found?.downloadUrl ?: it.lastUpdateUrl
             )
         }
-        if (found != null && isNewer(found.tag, currentVersion(ctx))) {
-            notifyUpdateAvailable(ctx, found.tag)
+        if (found != null && Updater.isNewerTag(found.versionName, currentVersion(ctx))) {
+            notifyUpdateAvailable(ctx, found.versionName)
         }
     }
 
     private fun currentVersion(ctx: Context): String = runCatching {
         ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: ""
     }.getOrDefault("")
-
-    private fun isNewer(latestTag: String, currentVersion: String): Boolean =
-        latestTag.removePrefix("v") != currentVersion && currentVersion.isNotBlank()
 
     private fun notifyUpdateAvailable(ctx: Context, tag: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

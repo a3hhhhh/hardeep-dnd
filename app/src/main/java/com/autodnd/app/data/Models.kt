@@ -70,6 +70,7 @@ data class AppState(
     val updateCheckEnabled: Boolean = false,
     /** Transient updater status, written by the background reconciler. */
     val lastUpdateTag: String = "",
+    val lastUpdateUrl: String = "",
     val lastUpdateCheckedMs: Long = 0L
 ) {
     fun activeProfile(): Profile = profiles.firstOrNull { it.id == activeProfileId } ?: profiles.first()
