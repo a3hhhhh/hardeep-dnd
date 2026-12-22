@@ -1,4 +1,4 @@
-# Auto DND — timetable-based Do Not Disturb (Kotlin / Jetpack Compose)
+# Quiet Periods — timetable-based Do Not Disturb (Kotlin / Jetpack Compose)
 
 Simple personal app: follows a manually-entered weekly timetable and switches
 Android Do Not Disturb **on during class/activity, off afterwards —
@@ -27,7 +27,7 @@ open-ended**:
   steps back one tap, **Back (discard)** restores the saved grid.
   Always-free periods are locked grey: P6 (1–2 PM) & P8 (3–4 PM) daily,
   P5 (12–1 PM) on Thursday/Friday. Red periods are Full DND.
-  (Virtual UX render: `preview/virtual-render-v2.1.html` / `.png`.)
+  (Virtual UX render: `preview/virtual-render-v2.1.html` / `.png` (mockup, updated for v3).)
 - **Preferences (no telemetry, optional GitHub updater)** — the app contains no
   analytics/ads/crash SDKs and the only network code is one optional GitHub
   Releases check. The repo (`owner/repo`) is typed by the user in Preferences,
@@ -89,7 +89,7 @@ Limits this app inherits from that basic API:
   switches the process is not running — near-zero CPU/memory.
 - Only recurring wake-up: a 15-min WorkManager safety-net check (few ms).
 - Foreground UI refreshes its countdown once per minute.
-- Verify on-device: Settings > Battery > Battery usage (Auto DND), or
+- Verify on-device: Settings > Battery > Battery usage (Quiet Periods), or
   `adb shell dumpsys batterystats <package>`.
 
 ## Compatibility, signing, edge cases
@@ -130,7 +130,7 @@ add slots on the **Timetable** tab. Test without the app:
 ## Project layout
 
 ```
-app/src/main/java/com/autodnd/app/
+app/src/main/java/com/a3hhhhh/quietperiods/
   MainActivity.kt            entry point, starts reconciler
   data/Models.kt             Profile, Slot, ScheduleEngine (pure logic)
   data/Grid.kt               08:00–16:00 Mon–Fri grid <-> slots, always-free rules

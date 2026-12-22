@@ -1,7 +1,7 @@
 {
-  "versionName": "2.4.0",
-  "versionCode": 5,
-  "apkUrl": "https://github.com/YOURNAME/YOURREPO/releases/download/v2.4.0/autodnd-v2.4.0-release.apk",
-  "pageUrl": "https://github.com/YOURNAME/YOURREPO/releases/tag/v2.4.0",
+  "versionName": "4.0.0",
+  "versionCode": 7,
+  "apkUrl": "https://github.com/a3hhhhh/quiet-periods/releases/download/v4.0.0/quietperiods-v4.0.0-release.apk",
+  "pageUrl": "https://github.com/a3hhhhh/quiet-periods/releases/tag/v4.0.0",
   "notes": "Example manifest — replace with your repo and release values, save as latest.json on the default branch."
 }

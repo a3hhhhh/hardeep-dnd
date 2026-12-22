@@ -26,7 +26,7 @@
 - App version lives in `app/build.gradle.kts`: `versionName` (e.g. `2.1.0`)
   and `versionCode` (integer, +1 every release).
 - Tag releases with annotated SemVer tags: `vMAJOR.MINOR.PATCH`
-  (`git tag -a v2.1.0 -m "AutoDND v2.1.0 — 50-minute period grid"`).
+  (`git tag -a v2.1.0 -m "Quiet Periods v2.1.0 — 50-minute period grid"`).
 - PATCH = fixes, MINOR = features, MAJOR = breaking changes / redesigns.
 - GitHub Releases: create a release from the tag and upload the debug APK as
   asset — that is what the in-app updater (Preferences) checks.
