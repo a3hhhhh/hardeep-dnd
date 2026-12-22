@@ -90,25 +90,14 @@ fun AppRoot() {
                             it.copy(profiles = it.profiles + p, activeProfileId = p.id)
                         }
                     },
-                    onSaveGrid = { redChunks, mode ->
+                    onSaveGrid = { redChunks ->
                         mutate { s ->
-                            val newSlots = TimetableGrid.slotsFromPeriods(s.activeProfileId, redChunks, mode)
+                            val newSlots = TimetableGrid.slotsFromPeriods(
+                                s.activeProfileId, redChunks, com.autodnd.app.data.DndMode.FULL
+                            )
                             s.copy(slots = s.slots.filter { it.profileId != s.activeProfileId } + newSlots)
                         }
-                    },
-                    onStartTemp = { label, mode, minutes ->
-                        mutate {
-                            it.copy(
-                                temp = TempSession(
-                                    id = UUID.randomUUID().toString(),
-                                    label = label,
-                                    mode = mode,
-                                    endEpochMs = System.currentTimeMillis() + minutes * 60_000L
-                                )
-                            )
-                        }
-                    },
-                    onEndTemp = { mutate { it.copy(temp = null) } }
+                    }
                 )
 
                 Screen.SETUP -> SetupScreen(
