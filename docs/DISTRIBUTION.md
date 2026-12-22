@@ -52,7 +52,7 @@ Template (`metadata/com.a3hhhhh.hardeepdnd.yml`):
 Categories:
   - System
 License: GPL-3.0-only
-AuthorName: ash
+AuthorName: meoww
 SourceCode: https://github.com/a3hhhhh/hardeep-dnd
 Issues: https://github.com/a3hhhhh/hardeep-dnd/issues
 RepoType: git
