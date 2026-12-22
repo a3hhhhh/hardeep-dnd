@@ -15,13 +15,13 @@ import androidx.compose.ui.unit.dp
 import com.autodnd.app.data.CollegePeriod
 import com.autodnd.app.data.TimetableGrid
 
-private val PeriodRed = Color(0xFFD32F2F)
-private val PeriodGreen = Color(0xFF2E7D32)
+private val PeriodRed = Color(0xFFD32F2F) // single accent: DND on only
+private val PeriodFreeGray = Color(0xFFE0E0E0)
 private val PeriodLockedGrey = Color(0xFF9E9E9E)
 
 /**
  * One tappable class-period cell (50 minutes).
- * Red = DND on during this period, green = free/normal.
+ * Red = DND on during this period, light gray = free/normal.
  * Always-free periods (P6/P8 daily, P5 Thu/Fri) render grey "FREE" and
  * tapping them does nothing — they can never become DND.
  */
@@ -40,9 +40,9 @@ fun PeriodCell(
             .height(38.dp)
             .background(
                 when {
-                    locked -> PeriodLockedGrey.copy(alpha = 0.30f)
+                    locked -> PeriodLockedGrey.copy(alpha = 0.18f)
                     isRed -> PeriodRed
-                    else -> PeriodGreen
+                    else -> PeriodFreeGray
                 }
             )
             .clickable(enabled = !locked) { onClick() },

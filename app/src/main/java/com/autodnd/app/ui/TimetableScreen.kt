@@ -43,14 +43,11 @@ import com.autodnd.app.data.TimetableGrid
 import kotlinx.coroutines.delay
 
 private val dayNames = listOf("Mon", "Tue", "Wed", "Thu", "Fri")
-private val Red = Color(0xFFD32F2F)
-private val Green = Color(0xFF2E7D32)
-private val LockedGrey = Color(0xFF9E9E9E)
 
 /**
  * v2.1 timetable: a simple table, Mon–Fri × 8 college periods (08:00–16:00).
  * Each period is 50 minutes class + 10 minutes break (breaks stay free).
- * Tap a period cell once = RED (DND during that class), tap again = GREEN.
+ * Tap a period cell once = RED (DND during that class), tap again = light gray (free).
  * Changes are a draft until Save; Undo steps back one tap, Discard ("back")
  * restores the last saved grid. Always-free periods are locked (grey FREE):
  * P6 (1–2 PM) & P8 (3–4 PM) daily, P5 (12–1 PM) on Thu/Fri.
@@ -167,7 +164,7 @@ fun TimetableScreen(
         // --- Edit controls (draft workflow) ---
         val dirty = draftRed != savedRed
         Text(
-            "Timetable: ${state.activeProfile().name} — tap a period cell once for red (DND), again for green (free). " +
+            "Timetable: ${state.activeProfile().name} — tap a period cell once for red (DND), again for light gray (free). " +
                 "Grey FREE periods (P6 & P8 daily; P5 Thu/Fri) are always free.",
             style = MaterialTheme.typography.bodyMedium
         )
@@ -243,7 +240,7 @@ fun TimetableScreen(
                 }
             }
         }
-        Text("Red cell = DND ON during that 50-minute class (breaks stay free). Tap a cell once to turn it red, tap again for green. Grey FREE periods are always free.")
+        Text("Red cell = DND ON during that 50-minute class (breaks stay free). Tap a cell once to turn it red, tap again for light gray. Grey FREE periods are always free.")
     }
 
     if (showAddProfile) {

@@ -3,7 +3,6 @@ package com.autodnd.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import com.autodnd.app.schedule.AlarmScheduler
 import com.autodnd.app.schedule.ReconcileWorker
@@ -17,7 +16,7 @@ class MainActivity : ComponentActivity() {
         ReconcileWorker.enqueuePeriodic(applicationContext)
         AlarmScheduler.reconcileAsync(applicationContext)
         setContent {
-            MaterialTheme {
+            com.autodnd.app.ui.AutoDndTheme {
                 Surface {
                     AppRoot()
                 }
