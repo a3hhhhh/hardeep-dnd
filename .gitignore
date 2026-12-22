@@ -1,12 +1,28 @@
-*.iml
+# Gradle / Android builds
 .gradle/
-local.properties
-.idea/
 build/
 app/build/
+app/release/
 captures/
 .externalNativeBuild/
 .cxx/
+.kotlin/
 *.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE / OS clutter
+.idea/
+*.iml
+.DS_Store
+local.properties
+
+# Signing secrets — never commit (see keystore.properties.sample)
 *.keystore
+*.jks
 keystore.properties
+
+# Local notes / scratch (kept on disk, not in repo)
+RESEARCH.md
+*.log
