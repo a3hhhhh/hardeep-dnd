@@ -1,7 +1,7 @@
 {
-  "versionName": "4.0.0",
-  "versionCode": 7,
-  "apkUrl": "https://github.com/a3hhhhh/quiet-periods/releases/download/v4.0.0/quietperiods-v4.0.0-release.apk",
-  "pageUrl": "https://github.com/a3hhhhh/quiet-periods/releases/tag/v4.0.0",
-  "notes": "Quiet Periods v4.0.0 — renamed from AutoDND (minimal timetable DND, signed release)."
+  "versionName": "5.0.0",
+  "versionCode": 8,
+  "apkUrl": "https://github.com/a3hhhhh/hardeep-dnd/releases/download/v5.0.0/hardeepdnd-v5.0.0-release.apk",
+  "pageUrl": "https://github.com/a3hhhhh/hardeep-dnd/releases/tag/v5.0.0",
+  "notes": "Hardeep DND v5.0.0 — renamed from Quiet Periods/AutoDND, minimal timetable DND, signed release."
 }
