@@ -64,8 +64,10 @@ fun TimetableScreen(
     var showAddProfile by remember { mutableStateOf(false) }
     var nowTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
+        // Foreground-only UI refresh; the banner shows whole minutes, so
+        // 60 s granularity is enough and avoids needless 20 s wake-ups.
         while (true) {
-            delay(20_000)
+            delay(60_000)
             nowTick = System.currentTimeMillis()
         }
     }
