@@ -5,7 +5,7 @@ Android Do Not Disturb **on during class/activity, off afterwards —
 automatically**. (Timetable-only by design — location/WiFi-based ideas are a
 separate project, deliberately not in this app.) Built for daily use on any OEM (Samsung One UI,
 Realme UI/ColorOS, Pixel…): the DND code is the standard AOSP API everywhere;
-only the in-app Setup instructions differ per brand. See `RESEARCH.md` for the
+setup steps differ per brand (kept in docs, not in the minimal UI). See `RESEARCH.md` for the
 full research (DND API, RealmeOS differences, MyGITAM data-access findings).
 
 ## The "forgot to turn it back" problem (core design)
@@ -13,11 +13,7 @@ full research (DND API, RealmeOS differences, MyGITAM data-access findings).
 Nobody wants to remember to un-silent their phone. So in this app **nothing is
 open-ended**:
 
-- **Class slots** end at their timetable end time → alarm restores normal.
-- **Quick sessions** (Library / Study / one-off) require choosing a duration
-  (30m–4h presets). At expiry the alarm fires and normal sound is restored —
-  even if the app is swiped away, the phone reboots mid-session (boot receiver
-  reconciles), or you forget entirely. There's also an "End now" button.
+- Classes end at their timetable end time → alarm restores normal.
 
 ## Features
 
@@ -26,28 +22,26 @@ open-ended**:
   profile is a full week of slots (Mon–Sun).
 - **Period-grid timetable (08:00–16:00, Mon–Fri)** — eight college periods,
   each **50 min class + 10 min break**: P1 08:00–08:50, P2 09:00–09:50, …
-  Tap a period cell once: red = DND during that class, again = green/free.
+  Tap a period cell once: red = DND during that class, again = light gray/free.
   Breaks are never DND. Changes are a draft until **Save**; **Undo tap**
   steps back one tap, **Back (discard)** restores the saved grid.
   Always-free periods are locked grey: P6 (1–2 PM) & P8 (3–4 PM) daily,
-  P5 (12–1 PM) on Thursday/Friday. Mode per save: `Full DND` or `Priority only`.
+  P5 (12–1 PM) on Thursday/Friday. Red periods are Full DND.
   (Virtual UX render: `preview/virtual-render-v2.1.html` / `.png`.)
 - **Preferences (no telemetry, optional GitHub updater)** — the app contains no
   analytics/ads/crash SDKs and the only network code is one optional GitHub
   Releases check. The repo (`owner/repo`) is typed by the user in Preferences,
   stored on-device only, **never hardcoded** (empty by default = updater off).
-  Includes a privacy summary and a **Delete all app data** button.
-- **Quick sessions** — start Library/Study mode now with auto-off timer.
-- **Setup screen** — live checklist with deep links: DND access
-  (`ACCESS_NOTIFICATION_POLICY`), exact alarms (`SCHEDULE_EXACT_ALARM`),
-  battery exemption, plus manufacturer-specific survival steps
-  (Samsung: Never-sleeping/Unrestricted; Realme/ColorOS: auto-launch,
-  background activity, no quick-freeze…).
+  One-line privacy note and a **Delete all data** button.
+- **Preferences screen** — compact permission rows with deep links:
+  DND access (`ACCESS_NOTIFICATION_POLICY`), exact alarms
+  (`SCHEDULE_EXACT_ALARM`), battery exemption; next-switch status line.
+  Manufacturer survival steps live in `docs/EDGE_CASES.md`, not the UI.
 
 ## How scheduling works
 
 1. One exact `AlarmManager` alarm is armed at a time — the next moment the
-   desired state changes (slot/session start or end). On fire: apply DND via
+   desired state changes (period start or end). On fire: apply DND via
    `NotificationManager.setInterruptionFilter`, arm the next one.
 2. `BOOT_COMPLETED` / app update / clock change / permission change receivers
    reconcile state and re-arm (reboot mid-class → DND restored).
@@ -55,7 +49,7 @@ open-ended**:
    the desired state in case an OEM battery killer ate an alarm.
    No foreground service (fragile + restricted on modern Android).
 
-Priority order: quick session > timetable grid slot > normal.
+Desired state: timetable period (red) > normal.
 
 ## Platform limitations (basic DND API) — important
 
@@ -138,7 +132,7 @@ add slots on the **Timetable** tab. Test without the app:
 ```
 app/src/main/java/com/autodnd/app/
   MainActivity.kt            entry point, starts reconciler
-  data/Models.kt             Profile, Slot, TempSession, ScheduleEngine (pure logic)
+  data/Models.kt             Profile, Slot, ScheduleEngine (pure logic)
   data/Grid.kt               08:00–16:00 Mon–Fri grid <-> slots, always-free rules
   update/Updater.kt          ONLY network code: optional GitHub Releases check
   data/Store.kt              DataStore (JSON) singleton repository
@@ -146,6 +140,6 @@ app/src/main/java/com/autodnd/app/
   schedule/Scheduler.kt      one-next-alarm AlarmManager logic + receivers
   schedule/ReconcileWorker.kt 15-min WorkManager safety net
   ui/AppRoot.kt              navigation + mutation plumbing
-  ui/TimetableScreen.kt      profiles, 5-min button grid, quick sessions
+  ui/TimetableScreen.kt      profiles + period grid only
   ui/SetupScreen.kt          permissions + OEM checklists + Preferences (updates/privacy/delete)
 ```

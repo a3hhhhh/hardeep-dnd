@@ -2,44 +2,45 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>AutoDND v2.1 — virtual UX render</title>
+<title>AutoDND v3 — virtual UX render (minimal)</title>
 <style>
   * { box-sizing: border-box; margin: 0; font-family: Roboto, Arial, sans-serif; }
   body { background: #263238; padding: 28px; display: flex; gap: 36px; justify-content: center; color:#212121; }
   .phone { width: 385px; background: #fafafa; border-radius: 34px; border: 10px solid #111; padding: 0 0 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
   .notch { width: 130px; height: 22px; background:#111; border-radius: 0 0 14px 14px; margin: 0 auto; }
   .appbar { padding: 14px 18px 10px; font-size: 21px; font-weight: 500; border-bottom: 1px solid #e0e0e0; }
-  .body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-  .card { background:#fff; border:1px solid #e0e0e0; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .card b { font-size: 14px; display:block; margin-bottom:6px; }
-  .small { font-size: 12px; color:#555; line-height:1.45; }
-  .chips { display:flex; gap:7px; flex-wrap:wrap; }
+  .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .chips { display:flex; gap:7px; align-items:center; }
   .chip { border:1px solid #bdbdbd; border-radius:18px; padding:5px 12px; font-size:12.5px; background:#fff; }
-  .chip.on { background:#37474f; color:#fff; border-color:#37474f; }
+  .chip.on { background:#212121; color:#fff; border-color:#212121; }
+  .plus { font-size:13px; color:#616161; padding:5px 4px; }
   .btnrow { display:flex; gap:8px; }
-  .btn { flex:1; text-align:center; border-radius:20px; padding:9px 4px; font-size:13px; border:1px solid #78909c; color:#37474f; background:#fff; }
-  .btn.primary { background:#37474f; color:#fff; }
+  .btn { flex:1; text-align:center; border-radius:20px; padding:9px 4px; font-size:13px; border:1px solid #757575; color:#212121; background:#fff; }
+  .btn.primary { background:#212121; color:#fff; border-color:#212121; }
   .btn.disabled { opacity:.45; }
   table.grid { border-collapse: separate; border-spacing: 3px; width:100%; }
   table.grid th { font-size:12px; font-weight:600; padding:2px 0 6px; }
-  table.grid td.plabel { width:76px; font-size:10.5px; line-height:1.3; color:#333; vertical-align:middle; }
-  table.grid td.plabel .brk { color:#9e9e9e; font-size:9.5px; }
-  td.cell { height:34px; border-radius:6px; text-align:center; vertical-align:middle; font-size:10px; font-weight:700; color:#fff; }
-  td.red { background:#d32f2f; } td.green { background:#d9d9d9; }
-  td.free { background:#e0e0e0; color:#9e9e9e; }
+  table.grid td.plabel { width:84px; font-size:11px; color:#333; vertical-align:middle; }
+  td.cell { height:36px; border-radius:6px; text-align:center; vertical-align:middle; font-size:10px; font-weight:700; color:#fff; }
+  td.red { background:#d32f2f; } td.free-cell { background:#d9d9d9; }
+  td.locked { background:#efefef; color:#9e9e9e; }
+  .warn { font-size:11px; color:#c62828; }
+  .row { display:flex; justify-content:space-between; align-items:center; font-size:14px; padding:2px 0; }
+  .btntext { color:#212121; font-weight:700; font-size:13px; }
+  .small { font-size:12px; color:#616161; }
+  .tiny { font-size:11px; color:#757575; }
   .field { border:1px solid #bdbdbd; border-radius:8px; padding:9px 11px; font-size:13px; color:#616161; background:#fff; }
   .switchrow { display:flex; justify-content:space-between; align-items:center; font-size:13.5px; }
   .switch { width:46px; height:26px; border-radius:13px; background:#b0bec5; position:relative; }
   .switch::after { content:""; position:absolute; width:20px; height:20px; border-radius:50%; background:#fff; top:3px; left:4px; }
-  .switch.on { background:#37474f; } .switch.on::after { left:22px; }
-  .checkrow { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; }
-  .done { color:#2e7d32; font-weight:700; }
-  .danger { color:#c62828; border-color:#ef9a9a; }
+  .divider { border-top:1px solid #e0e0e0; }
+  .delete { color:#c62828; font-size:13.5px; font-weight:500; }
   .nav { display:flex; border-top:1px solid #e0e0e0; margin-top:4px; }
   .nav div { flex:1; text-align:center; padding:9px 0 4px; font-size:12px; color:#616161; }
   .nav .sel { color:#111; font-weight:700; }
   .caption { text-align:center; color:#b0bec5; font-size:13px; margin-top:12px; }
   .wrap { display:flex; flex-direction:column; }
+  .sect { font-size:13px; font-weight:600; color:#424242; }
 </style>
 </head>
 <body>
@@ -49,35 +50,28 @@
     <div class="notch"></div>
     <div class="appbar">Auto DND</div>
     <div class="body">
-      <div class="card">
-        <b>Now: Normal</b>
-        <div class="small">Quick session (always auto-restores): <b>Library · 2h · Full DND</b><br>Button: “Start for 120 min, then auto-restore normal”</div>
-      </div>
       <div class="chips">
-        <span class="chip on">College</span><span class="chip">Library</span><span class="chip">+ Timetable</span>
+        <span class="chip on">College</span><span class="chip">Library</span><span class="plus">+ Timetable</span>
       </div>
-      <div class="small">Tap a period cell once = <b style="color:#c62828">red (DND)</b>, again = <b>light gray (free)</b>. Grey FREE = always free.</div>
       <div class="btnrow">
-        <span class="btn">↩ Undo tap</span><span class="btn disabled">Back (discard)</span><span class="btn primary">Save</span>
+        <span class="btn">Undo</span><span class="btn disabled">Back</span><span class="btn primary">Save</span>
       </div>
-      <div class="card" style="padding:8px 10px">
-        <table class="grid">
-          <tr><th></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr>
-          <tr><td class="plabel"><b>P1</b> 08:00–08:50<div class="brk">break →09:00</div></td><td class="cell red"></td><td class="cell red"></td><td class="cell green"></td><td class="cell red"></td><td class="cell green"></td></tr>
-          <tr><td class="plabel"><b>P2</b> 09:00–09:50<div class="brk">break →10:00</div></td><td class="cell red"></td><td class="cell green"></td><td class="cell green"></td><td class="cell red"></td><td class="cell red"></td></tr>
-          <tr><td class="plabel"><b>P3</b> 10:00–10:50<div class="brk">break →11:00</div></td><td class="cell green"></td><td class="cell red"></td><td class="cell red"></td><td class="cell green"></td><td class="cell green"></td></tr>
-          <tr><td class="plabel"><b>P4</b> 11:00–11:50<div class="brk">break →12:00</div></td><td class="cell red"></td><td class="cell red"></td><td class="cell green"></td><td class="cell red"></td><td class="cell green"></td></tr>
-          <tr><td class="plabel"><b>P5</b> 12:00–12:50<div class="brk">break →13:00</div></td><td class="cell green"></td><td class="cell green"></td><td class="cell red"></td><td class="cell free">FREE</td><td class="cell free">FREE</td></tr>
-          <tr><td class="plabel"><b>P6</b> 13:00–13:50<div class="brk">break →14:00</div></td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td></tr>
-          <tr><td class="plabel"><b>P7</b> 14:00–14:50<div class="brk">break →15:00</div></td><td class="cell green"></td><td class="cell red"></td><td class="cell green"></td><td class="cell green"></td><td class="cell red"></td></tr>
-          <tr><td class="plabel"><b>P8</b> 15:00–15:50<div class="brk">break →16:00</div></td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td><td class="cell free">FREE</td></tr>
-        </table>
-      </div>
-      <div class="small">Each class is 50 min of DND (if red); the 10-min breaks are always normal so you stay reachable between classes.</div>
+      <table class="grid">
+        <tr><th></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr>
+        <tr><td class="plabel"><b>P1</b> 08:00–08:50</td><td class="cell red"></td><td class="cell red"></td><td class="cell free-cell"></td><td class="cell red"></td><td class="cell free-cell"></td></tr>
+        <tr><td class="plabel"><b>P2</b> 09:00–09:50</td><td class="cell red"></td><td class="cell free-cell"></td><td class="cell free-cell"></td><td class="cell red"></td><td class="cell red"></td></tr>
+        <tr><td class="plabel"><b>P3</b> 10:00–10:50</td><td class="cell free-cell"></td><td class="cell red"></td><td class="cell red"></td><td class="cell free-cell"></td><td class="cell free-cell"></td></tr>
+        <tr><td class="plabel"><b>P4</b> 11:00–11:50</td><td class="cell red"></td><td class="cell red"></td><td class="cell free-cell"></td><td class="cell red"></td><td class="cell free-cell"></td></tr>
+        <tr><td class="plabel"><b>P5</b> 12:00–12:50</td><td class="cell free-cell"></td><td class="cell free-cell"></td><td class="cell red"></td><td class="cell locked">FREE</td><td class="cell locked">FREE</td></tr>
+        <tr><td class="plabel"><b>P6</b> 13:00–13:50</td><td class="cell locked">FREE</td><td class="cell locked">FREE</td><td class="cell locked">FREE</td><td class="cell locked">FREE</td><td class="cell locked">FREE</td></tr>
+        <tr><td class="plabel"><b>P7</b> 14:00–14:50</td><td class="cell free-cell"></td><td class="cell red"></td><td class="cell free-cell"></td><td class="cell free-cell"></td><td class="cell red"></td></tr>
+        <tr><td class="plabel"><b>P8</b> 15:00–15:50</td><td class="cell locked">FREE</td><td class="cell locked">FREE</td><td class="cell locked">FREE</td><td class="cell locked">FREE</td><td class="cell locked">FREE</td></tr>
+      </table>
+      <div class="warn">⚠ External DND still on (Quick Settings / Mode / another app)</div>
     </div>
     <div class="nav"><div class="sel">▦<br>Timetable</div><div>⚙<br>Preferences</div></div>
   </div>
-  <div class="caption">Screen 1 — Timetable (period grid)</div>
+  <div class="caption">Screen 1 — Timetable (grid only)</div>
 </div>
 
 <div class="wrap">
@@ -85,42 +79,23 @@
     <div class="notch"></div>
     <div class="appbar">Auto DND</div>
     <div class="body">
-      <div class="card">
-        <b>Permissions</b>
-        <div class="checkrow"><span>1. Do Not Disturb access</span><span class="done">✓ Done</span></div>
-        <div class="checkrow"><span>2. Exact alarms</span><span class="done">✓ Done</span></div>
-        <div class="checkrow"><span>3. Battery — don't optimize</span><span class="done">✓ Done</span></div>
-        <div class="checkrow"><span>4. Samsung / Realme survival steps</span><span class="done">▸</span></div>
-      </div>
-      <div class="card">
-        <b>Preferences — updates</b>
-        <div class="switchrow"><span>Allow GitHub update checks</span><span class="switch"></span></div>
-        <div style="height:8px"></div>
-        <div class="field">your-username/your-repo</div>
-        <div class="small" style="margin:6px 0">Stored only on this phone — not hardcoded. Empty = updater never runs.</div>
-        <div class="btn primary" style="margin-bottom:7px">Save preferences</div>
-        <div class="btn" style="margin-bottom:7px">Check for updates (GitHub only)</div>
-        <div class="btn" style="margin-bottom:7px">Test connection to GitHub</div>
-        <div class="btn">Open GitHub releases page</div>
-      </div>
-      <div class="card">
-        <b>Privacy</b>
-        <div class="small">• No telemetry / analytics / ads / crash reporting<br>• No accounts, no tracking, no terms<br>• Only network call: optional GitHub release check<br>• All data stays on this device</div>
-      </div>
-      <div class="card">
-        <b>Battery &amp; resource use</b>
-        <div class="small">Next automatic switch: Mon 08:00 — Period 1 (Full DND)<br>No polling, no foreground service; app exits after each switch.</div>
-      </div>
-      <div class="card">
-        <b>Delete data</b>
-        <div class="small" style="margin-bottom:8px">Erases timetable, sessions and preferences on this phone.</div>
-        <div class="btn danger">Delete all app data…</div>
-      </div>
-      <div class="small">App version: 2.2.0</div>
+      <div class="sect">Permissions</div>
+      <div class="row"><span>Do Not Disturb access</span><span class="btntext">✓</span></div>
+      <div class="row"><span>Exact alarms</span><span class="btntext">✓</span></div>
+      <div class="row"><span>Battery unrestricted</span><span class="btntext">Allow</span></div>
+      <div class="small">Next switch: Mon 08:00 · System DND: Normal</div>
+      <div class="divider"></div>
+      <div class="sect">Updates</div>
+      <div class="switchrow"><span>GitHub update checks</span><span class="switch"></span></div>
+      <div class="field">your-username/your-repo</div>
+      <div class="btnrow"><span class="btn primary" style="flex:0 0 84px">Save</span><span class="btn">Check</span></div>
+      <div class="tiny">Version 3.0.0 · Offline except GitHub checks · No telemetry</div>
+      <div class="divider"></div>
+      <div class="delete">Delete all data</div>
     </div>
     <div class="nav"><div>▦<br>Timetable</div><div class="sel">⚙<br>Preferences</div></div>
   </div>
-  <div class="caption">Screen 2 — Preferences</div>
+  <div class="caption">Screen 2 — Preferences (minimal)</div>
 </div>
 
 </body>

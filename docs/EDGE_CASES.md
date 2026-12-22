@@ -28,7 +28,7 @@ Reality matrix (Android 15+, our targetSdk 35):
 
 | Situation | Can our app force it? | What we do instead |
 |---|---|---|
-| We want DND **ON**, user/other rule is OFF | ✅ Yes — most-restrictive-wins: our implicit rule silences regardless | Quick sessions & red periods just work |
+| We want DND **ON**, user/other rule is OFF | ✅ Yes — most-restrictive-wins: our implicit rule silences regardless | Red periods just work |
 | We want DND **OFF**, user QS-tile DND is ON | ❌ No public API can cancel another owner's rule | Detect via scan, warn in banner + Preferences scan card |
 | Samsung Sleep/Modes rule active | ❌ Same (owned by Samsung system apps) | Scan lists it; banner explains |
 | OxygenOS/ColorOS schedule or Bedtime active | ❌ Same (owned by OPlus system) | Scan lists it |
@@ -61,8 +61,6 @@ Techniques that exist, and why we don't use the forceful ones:
 | App update (sideload new APK) | `MY_PACKAGE_REPLACED` re-arms; **signature must match** or Android treats it as a new app (see §5) |
 | Timezone / clock change | `TIMEZONE_CHANGED` / `TIME_SET` receivers recompute next transition |
 | DST spring-forward (skipped hour) | Slots in the skipped hour simply don't exist that day; next valid transition fires |
-| Slot crossing midnight | Not supported by grid (08:00–16:00); quick sessions handle one-offs with absolute end times |
-| Quick session overlaps class slot | Temp session wins (priority order), then schedule resumes |
 | Profile switched mid-slot | Desired state recomputed immediately (mutate → reconcile) |
 | Airplane mode / offline | Scheduling is 100% local; only the updater needs internet and fails softly |
 | GitHub API rate-limit (403) | Updater shows the HTTP code; background check retries next cycle; nothing else affected |
