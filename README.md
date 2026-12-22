@@ -57,6 +57,47 @@ open-ended**:
 
 Priority order: quick session > timetable grid slot > normal.
 
+## Platform limitations (basic DND API) — important
+
+What OEM skins (Samsung One UI, Realme UI/ColorOS, OnePlus OxygenOS — the
+last two share the OPlus codebase) add on top of stock Android DND:
+exception lists (favourites/repeat callers/alarms), built-in schedules,
+Bedtime/Sleep modes, Focus Mode (Digital Wellbeing — *hides and disables
+apps*, far beyond the DND API), Smart Scenes/routines, and hardware triggers
+(OnePlus alert slider / Plus Key). The public Zen API itself is AOSP-mandated
+and identical everywhere — OEM differences are UI + battery-killer behaviour.
+
+Limits this app inherits from that basic API:
+
+- **Android 15+ (targetSdk 35+)**: `setInterruptionFilter` toggles only *our
+  own* implicit rule. Turning OFF never cancels DND set from Quick Settings,
+  a Samsung Mode, an OxygenOS schedule, etc. (most-restrictive-wins merging).
+- **Exceptions are all-or-nothing**: `PRIORITY` mode uses the *user's global*
+  priority policy from system Settings. Per-period exception lists would need
+  `AutomaticZenRule`+`ZenPolicy` (possible later iteration; more complex, and
+  OEM visibility of third-party rules varies).
+- **No exact ringer/volume control**: Zen DND suppresses notifications/mutes
+  streams; it is not "set ringtone volume to X and restore it later".
+- **Exact timing needs two user grants** (DND access + exact alarms) and sane
+  battery settings. Without exact-alarm permission, switches can be minutes
+  late in Doze; force-stop pauses everything until relaunch (unavoidable).
+- **Manual override always wins**: if the user untoggles DND mid-class via QS
+  tile, the app respects that until the next scheduled transition.
+- **OEM killers are the main failure mode**, not the API: ColorOS quick-freeze
+  and Samsung sleeping-apps can swallow alarms until the Setup-tab steps
+  (auto-launch/background activity/Unrestricted/never-sleeping) are done.
+
+## Power & memory profile
+
+- **No polling, no foreground service, no held wake-locks.** The system holds
+  one exact alarm; at a switch the app process wakes, does a few ms of work
+  (read DataStore, call the Zen API, arm next alarm), and exits. Between
+  switches the process is not running — near-zero CPU/memory.
+- Only recurring wake-up: a 15-min WorkManager safety-net check (few ms).
+- Foreground UI refreshes its countdown once per minute.
+- Verify on-device: Settings > Battery > Battery usage (Auto DND), or
+  `adb shell dumpsys batterystats <package>`.
+
 ## Roadmap / next iterations
 
 - [ ] Import timetable instead of manual typing: share-in JSON/HTML/PDF from
