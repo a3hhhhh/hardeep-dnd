@@ -24,29 +24,60 @@ class UpdaterTest {
     }
 
     @Test
-    fun `checkLatest with invalid repo never touches the network`() {
+    fun `checkForUpdate with invalid repo never touches the network`() {
         var called = false
-        val result = Updater.checkLatest("not a repo") { called = true; 200 to "{}" }
+        val result = Updater.checkForUpdate("not a repo") { called = true; 200 to "{}" }
         assertFalse(called)
-        assertTrue(result is Updater.CheckResult.Failed)
+        assertTrue(result is Updater.UpdateCheck.Failed)
     }
 
     @Test
-    fun `checkLatest parses latest release fields`() {
-        val body = """{"tag_name":"v2.2.0","name":"Release 2.2","html_url":"https://github.com/o/r/releases/tag/v2.2.0"}"""
-        val result = Updater.checkLatest("o/r") { 200 to body }
-        assertTrue(result is Updater.CheckResult.Found)
-        val found = (result as Updater.CheckResult.Found).release
-        assertEquals("v2.2.0", found.tag)
-        assertEquals("Release 2.2", found.name)
-        assertEquals("https://github.com/o/r/releases/tag/v2.2.0", found.pageUrl)
+    fun `checkForUpdate parses the JSON manifest`() {
+        val manifest = """{"versionName":"2.4.0","versionCode":5,"apkUrl":"https://example.com/a.apk","notes":"Bug fixes","pageUrl":"https://example.com/rel"}"""
+        val result = Updater.checkForUpdate("o/r") { url ->
+            if (url.contains("latest.json")) 200 to manifest else 404 to ""
+        }
+        assertTrue(result is Updater.UpdateCheck.Found)
+        val info = (result as Updater.UpdateCheck.Found).info
+        assertEquals("2.4.0", info.versionName)
+        assertEquals(5, info.versionCode)
+        assertEquals("https://example.com/a.apk", info.downloadUrl)
+        assertEquals("Bug fixes", info.notes)
     }
 
     @Test
-    fun `checkLatest reports http errors`() {
-        val result = Updater.checkLatest("o/r") { 404 to "{}" }
-        assertTrue(result is Updater.CheckResult.Failed)
-        assertTrue((result as Updater.CheckResult.Failed).message.contains("404"))
+    fun `checkForUpdate falls back to releases API without manifest`() {
+        val api = """{"tag_name":"v2.4.0","name":"Release 2.4","html_url":"https://github.com/o/r/releases/tag/v2.4.0","browser_download_url":"https://example.com/a.apk"}"""
+        val result = Updater.checkForUpdate("o/r") { url ->
+            if (url.contains("latest.json")) 404 to "" else 200 to api
+        }
+        assertTrue(result is Updater.UpdateCheck.Found)
+        val info = (result as Updater.UpdateCheck.Found).info
+        assertEquals("2.4.0", info.versionName)
+        assertEquals("https://example.com/a.apk", info.downloadUrl)
+    }
+
+    @Test
+    fun `checkForUpdate reports http errors when both sources fail`() {
+        val result = Updater.checkForUpdate("o/r") { 404 to "{}" }
+        assertTrue(result is Updater.UpdateCheck.Failed)
+        assertTrue((result as Updater.UpdateCheck.Failed).message.contains("404"))
+    }
+
+    @Test
+    fun `isNewerTag compares ignoring the v prefix`() {
+        assertTrue(Updater.isNewerTag("v2.4.0", "2.3.0"))
+        assertFalse(Updater.isNewerTag("v2.3.0", "2.3.0"))
+        assertFalse(Updater.isNewerTag("2.3.0", "2.3.0"))
+        assertFalse(Updater.isNewerTag("v2.4.0", ""))
+    }
+
+    @Test
+    fun `manifest url is derived from the user repo, never hardcoded`() {
+        assertEquals(
+            "https://raw.githubusercontent.com/someone/somerepo/HEAD/latest.json",
+            Updater.manifestUrl("someone/somerepo")
+        )
     }
 
     @Test
