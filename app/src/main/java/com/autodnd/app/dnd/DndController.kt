@@ -60,48 +60,4 @@ object DndController {
         NotificationManager.INTERRUPTION_FILTER_ALARMS -> "Alarms only"
         else -> "Unknown"
     }
-
-    data class ZenRuleInfo(
-        val ownerPackage: String,
-        val name: String,
-        val enabled: Boolean,
-        val filterLabel: String,
-        val isOurs: Boolean
-    )
-
-    data class DndScan(
-        val accessGranted: Boolean,
-        val currentFilter: Int,
-        val currentLabel: String,
-        val rules: List<ZenRuleInfo>
-    )
-
-    /**
-     * Read-only scan of every automatic Zen rule on the device (ours, Quick
-     * Settings/manual implicit rules, Samsung Modes, OxygenOS schedules,
-     * Bedtime, other apps). We can enumerate them for diagnostics, but the
-     * API only lets an app remove/update rules it owns — nobody can cancel
-     * another app's/user's rule. Hence: detect + explain, never force-off.
-     */
-    fun scan(ctx: Context): DndScan {
-        val nm = manager(ctx)
-        val rules = runCatching {
-            nm?.automaticZenRules.orEmpty().values.map { rule ->
-                ZenRuleInfo(
-                    ownerPackage = rule.owner?.packageName ?: "?",
-                    name = rule.name?.takeIf { it.isNotBlank() } ?: "(unnamed rule)",
-                    enabled = rule.isEnabled,
-                    filterLabel = filterLabel(rule.interruptionFilter),
-                    isOurs = rule.owner?.packageName == ctx.packageName
-                )
-            }
-        }.getOrDefault(emptyList())
-        val current = currentFilter(ctx)
-        return DndScan(
-            accessGranted = hasAccess(ctx),
-            currentFilter = current,
-            currentLabel = filterLabel(current),
-            rules = rules.sortedWith(compareBy({ !it.isOurs }, { it.ownerPackage }, { it.name }))
-        )
-    }
 }
