@@ -48,12 +48,12 @@ private val Green = Color(0xFF2E7D32)
 private val LockedGrey = Color(0xFF9E9E9E)
 
 /**
- * v2 timetable: a simple table, Mon–Fri × 08:00–16:00.
- * Tap an hour cell → 12 buttons, one per 5-minute chunk.
- * Tap a chunk once = RED (DND in that time), tap again = GREEN (free).
+ * v2.1 timetable: a simple table, Mon–Fri × 8 college periods (08:00–16:00).
+ * Each period is 50 minutes class + 10 minutes break (breaks stay free).
+ * Tap a period cell once = RED (DND during that class), tap again = GREEN.
  * Changes are a draft until Save; Undo steps back one tap, Discard ("back")
- * restores the last saved grid. Always-free hours are locked (grey):
- * 1–2 PM & 3–4 PM daily, 12–1 PM on Thu/Fri.
+ * restores the last saved grid. Always-free periods are locked (grey FREE):
+ * P6 (1–2 PM) & P8 (3–4 PM) daily, P5 (12–1 PM) on Thu/Fri.
  */
 @Composable
 fun TimetableScreen(
@@ -76,7 +76,7 @@ fun TimetableScreen(
 
     // Draft grid (unsaved edits), reloaded when profile or saved slots change.
     val savedRed = remember(state.activeProfileId, state.slots) {
-        TimetableGrid.redFromSlots(state)
+        TimetableGrid.redPeriodsFromSlots(state)
     }
     var draftRed by remember(state.activeProfileId, state.slots) {
         mutableStateOf(savedRed)
@@ -85,14 +85,13 @@ fun TimetableScreen(
         mutableStateOf<List<Set<String>>>(emptyList())
     }
     var saveMode by remember { mutableStateOf(DndMode.FULL) }
-    var editingHour by remember { mutableStateOf<Pair<Int, Int>?>(null) } // day to hourStart
 
     fun applyDraft(newDraft: Set<String>) {
         undoStack = undoStack + listOf(draftRed)
         draftRed = newDraft
     }
 
-    fun toggleChunk(key: String) {
+    fun togglePeriod(key: String) {
         applyDraft(if (key in draftRed) draftRed - key else draftRed + key)
     }
 
@@ -168,8 +167,8 @@ fun TimetableScreen(
         // --- Edit controls (draft workflow) ---
         val dirty = draftRed != savedRed
         Text(
-            "Timetable: ${state.activeProfile().name} — tap an hour, then tap its 5-minute buttons. Red = DND, Green = free. " +
-                "Grey FREE hours (1–2 PM, 3–4 PM daily; 12–1 PM Thu/Fri) are always free.",
+            "Timetable: ${state.activeProfile().name} — tap a period cell once for red (DND), again for green (free). " +
+                "Grey FREE periods (P6 & P8 daily; P5 Thu/Fri) are always free.",
             style = MaterialTheme.typography.bodyMedium
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -206,10 +205,10 @@ fun TimetableScreen(
         }
         if (dirty) Text("Unsaved changes — press Save to apply, Back to discard.")
 
-        // --- The grid table ---
+        // --- The period grid table: one tap toggles a whole 50-min class ---
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row {
-                Box(Modifier.width(52.dp))
+                Box(Modifier.width(64.dp))
                 for (day in 1..TimetableGrid.DAYS) {
                     Text(
                         dayNames[day - 1],
@@ -219,41 +218,32 @@ fun TimetableScreen(
                     )
                 }
             }
-            for (hour in TimetableGrid.START_HOUR until TimetableGrid.END_HOUR) {
+            for (period in TimetableGrid.periods) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "${ScheduleEngine.fmt(hour * 60)}–${ScheduleEngine.fmt((hour + 1) * 60)}",
-                        modifier = Modifier.width(52.dp),
-                        style = MaterialTheme.typography.labelSmall
-                    )
+                    Column(Modifier.width(64.dp)) {
+                        Text(
+                            "P${period.number} ${ScheduleEngine.fmt(period.startMin)}–${ScheduleEngine.fmt(period.classEndMin)}",
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                        Text(
+                            "break to ${ScheduleEngine.fmt(period.breakEndMin)}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                    }
                     for (day in 1..TimetableGrid.DAYS) {
-                        HourCell(
+                        PeriodCell(
                             modifier = Modifier.weight(1f),
                             day = day,
-                            hourStart = hour,
-                            red = draftRed,
-                            onClick = { editingHour = day to hour }
+                            period = period,
+                            isRed = TimetableGrid.periodKey(day, period.number) in draftRed,
+                            onClick = { togglePeriod(TimetableGrid.periodKey(day, period.number)) }
                         )
                     }
                 }
             }
         }
-        Text("Red stripes = minutes where DND will be ON. Tap any hour cell to edit its 5-minute buttons.")
-    }
-
-    editingHour?.let { (day, hour) ->
-        HourEditorDialog(
-            day = day,
-            hourStart = hour,
-            red = draftRed,
-            onToggle = { segment -> toggleChunk(TimetableGrid.key(day, segment)) },
-            onSetHour = { makeRed ->
-                val base = (hour - TimetableGrid.START_HOUR) * TimetableGrid.SEGMENTS_PER_HOUR
-                val keys = (0 until TimetableGrid.SEGMENTS_PER_HOUR).map { TimetableGrid.key(day, base + it) }
-                applyDraft(if (makeRed) draftRed + keys else draftRed - keys.toSet())
-            },
-            onDismiss = { editingHour = null }
-        )
+        Text("Red cell = DND ON during that 50-minute class (breaks stay free). Tap a cell once to turn it red, tap again for green. Grey FREE periods are always free.")
     }
 
     if (showAddProfile) {
@@ -278,99 +268,4 @@ fun TimetableScreen(
             dismissButton = { TextButton(onClick = { showAddProfile = false }) { Text("Cancel") } }
         )
     }
-}
-
-@Composable
-private fun HourCell(
-    modifier: Modifier = Modifier,
-    day: Int,
-    hourStart: Int,
-    red: Set<String>,
-    onClick: () -> Unit
-) {
-    val locked = TimetableGrid.isAlwaysFree(day, hourStart)
-    val baseSegment = (hourStart - TimetableGrid.START_HOUR) * TimetableGrid.SEGMENTS_PER_HOUR
-    Box(
-        modifier
-            .padding(horizontal = 2.dp)
-            .height(34.dp)
-            .background(if (locked) LockedGrey.copy(alpha = 0.35f) else Color(0xFFE8F5E9))
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        if (locked) {
-            Text("FREE", style = MaterialTheme.typography.labelSmall, color = LockedGrey)
-        } else {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 3.dp), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-                for (i in 0 until TimetableGrid.SEGMENTS_PER_HOUR) {
-                    val isRed = TimetableGrid.key(day, baseSegment + i) in red
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(18.dp)
-                            .background(if (isRed) Red else Green)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HourEditorDialog(
-    day: Int,
-    hourStart: Int,
-    red: Set<String>,
-    onToggle: (segment: Int) -> Unit,
-    onSetHour: (makeRed: Boolean) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val ctx = LocalContext.current
-    val locked = TimetableGrid.isAlwaysFree(day, hourStart)
-    val hourLabel = "${ScheduleEngine.fmt(hourStart * 60)}–${ScheduleEngine.fmt((hourStart + 1) * 60)}"
-    val baseSegment = (hourStart - TimetableGrid.START_HOUR) * TimetableGrid.SEGMENTS_PER_HOUR
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("${dayNames[day - 1]} $hourLabel") },
-        text = {
-            if (locked) {
-                Text("This hour is always FREE (break) — DND stays off and it can't be changed.")
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Tap each 5-minute button: red = DND on, green = free.")
-                    // 12 buttons, 3 per row
-                    for (row in 0..3) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for (col in 0..2) {
-                                val i = row * 3 + col
-                                val segment = baseSegment + i
-                                val isRed = TimetableGrid.key(day, segment) in red
-                                Button(
-                                    onClick = { onToggle(segment) },
-                                    modifier = Modifier.weight(1f),
-                                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                                        containerColor = if (isRed) Red else Green
-                                    )
-                                ) {
-                                    Text(ScheduleEngine.fmt(hourStart * 60 + i * 5))
-                                }
-                            }
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { onSetHour(true) }, modifier = Modifier.weight(1f)) {
-                            Text("Whole hour DND")
-                        }
-                        OutlinedButton(onClick = { onSetHour(false) }, modifier = Modifier.weight(1f)) {
-                            Text("Clear hour")
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(if (locked) "OK" else "Done") }
-        }
-    )
 }

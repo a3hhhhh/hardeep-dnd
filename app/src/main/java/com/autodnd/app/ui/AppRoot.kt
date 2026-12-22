@@ -92,7 +92,7 @@ fun AppRoot() {
                     },
                     onSaveGrid = { redChunks, mode ->
                         mutate { s ->
-                            val newSlots = TimetableGrid.slotsFromRed(s.activeProfileId, redChunks, mode)
+                            val newSlots = TimetableGrid.slotsFromPeriods(s.activeProfileId, redChunks, mode)
                             s.copy(slots = s.slots.filter { it.profileId != s.activeProfileId } + newSlots)
                         }
                     },
